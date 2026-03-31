@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Shopping Cart | Shoe Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+:root {
+    --primary-color: #1faa59;
+    --primary-dark: #0c7c3f;
+    --primary-light: rgba(31, 170, 89, 0.1);
+    --primary-gradient: linear-gradient(135deg, #1faa59, #0c7c3f);
+    --secondary-color: #2d3748;
+    --light-gray: #f8f9fa;
+    --medium-gray: #e9ecef;
+    --dark-gray: #6c757d;
+    --danger-color: #ff4757;
+    --warning-color: #ffa502;
+    --info-color: #2d98da;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    --shadow-hover: 0 10px 25px rgba(0, 0, 0, 0.15);
+    --transition: all 0.3s ease;
+    --border-radius: 12px;
+}
+
+body {
+    background-color: #f5f7fa;
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-image: radial-gradient(circle at 15% 50%, rgba(31, 170, 89, 0.05) 0%, transparent 55%),
+                      radial-gradient(circle at 85% 30%, rgba(31, 170, 89, 0.05) 0%, transparent 55%);
+}
+
+/* HEADER */
+.header {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 15px 30px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+}
+
+.header-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    font-size: 24px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    color: white;
+    transition: var(--transition);
+}
+
+.logo:hover {
+    transform: translateY(-2px);
+}
+
+.logo i {
+    margin-right: 10px;
+    font-size: 28px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.nav-link {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    transition: var(--transition);
+    padding: 8px 15px;
+    border-radius: 8px;
+    position: relative;
+}
+
+.nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.nav-link.active {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 15px;
+    right: 15px;
+    height: 3px;
+    background-color: white;
+    border-radius: 3px;
+}
+
+.cart-icon, .profile-icon {
+    position: relative;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    transition: var(--transition);
+    padding: 8px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.cart-icon:hover, .profile-icon:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.cart-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: var(--danger-color);
+    color: white;
+    font-size: 11px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    border: 2px solid var(--primary-dark);
+}
+
+/* MAIN CONTAINER */
+.main-container {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px;
+    animation: fadeIn 0.5s ease;
+}
+
+.page-header {
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.page-header h1 {
+    font-size: 32px;
+    color: var(--secondary-color);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.page-header h1 i {
+    color: var(--primary-color);
+}
+
+.continue-shopping {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 8px;
+    background-color: var(--primary-light);
+    transition: var(--transition);
+}
+
+.continue-shopping:hover {
+    background-color: rgba(31, 170, 89, 0.2);
+    transform: translateY(-2px);
+}
+
+/* CART LAYOUT */
+.cart-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 30px;
+}
+
+@media (max-width: 992px) {
+    .cart-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* CART ITEMS */
+.cart-items-container {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 30px;
+    box-shadow: var(--shadow);
+    margin-bottom: 30px;
+}
+
+.cart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid var(--primary-light);
+}
+
+.cart-header h2 {
+    font-size: 24px;
+    color: var(--secondary-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.cart-header h2 i {
+    color: var(--primary-color);
+}
+
+.clear-cart-btn {
+    background-color: var(--light-gray);
+    color: var(--danger-color);
+    border: 1px solid var(--medium-gray);
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.clear-cart-btn:hover {
+    background-color: rgba(255, 71, 87, 0.05);
+    border-color: var(--danger-color);
+    transform: translateY(-2px);
+}
+
+.cart-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.cart-item {
+    display: grid;
+    grid-template-columns: 100px 1fr auto;
+    gap: 20px;
+    padding: 25px;
+    border: 1px solid var(--medium-gray);
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.cart-item:hover {
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-3px);
+}
+
+.cart-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 100%;
+    background: var(--primary-gradient);
+}
+
+.item-image {
+    width: 100px;
+    height: 100px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 2px solid var(--medium-gray);
+    transition: var(--transition);
+}
+
+.cart-item:hover .item-image {
+    transform: scale(1.05);
+    border-color: var(--primary-color);
+}
+
+.item-details {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.item-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--secondary-color);
+    margin-bottom: 8px;
+    display: block;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.item-name:hover {
+    color: var(--primary-color);
+}
+
+.item-brand {
+    font-size: 14px;
+    color: var(--dark-gray);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.item-brand i {
+    color: var(--primary-color);
+    font-size: 12px;
+}
+
+.item-attributes {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.attribute {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+    color: var(--secondary-color);
+    background-color: var(--light-gray);
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+.attribute i {
+    color: var(--primary-color);
+    font-size: 12px;
+}
+
+.item-actions {
+    display: flex;
+    gap: 15px;
+}
+
+.wishlist-btn, .remove-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    border: 1px solid var(--medium-gray);
+    background-color: white;
+}
+
+.wishlist-btn {
+    color: var(--primary-color);
+}
+
+.wishlist-btn:hover {
+    background-color: var(--primary-light);
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+}
+
+.remove-btn {
+    color: var(--danger-color);
+}
+
+.remove-btn:hover {
+    background-color: rgba(255, 71, 87, 0.05);
+    border-color: var(--danger-color);
+    transform: translateY(-2px);
+}
+
+.item-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+.item-price {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 15px;
+}
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: var(--light-gray);
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--medium-gray);
+}
+
+.quantity-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: var(--primary-gradient);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.quantity-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 3px 8px rgba(31, 170, 89, 0.3);
+}
+
+.quantity-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.quantity-input {
+    width: 40px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--secondary-color);
+    border: none;
+    background: transparent;
+    -moz-appearance: textfield;
+}
+
+.quantity-input::-webkit-outer-spin-button,
+.quantity-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.item-total {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--secondary-color);
+    margin-top: 15px;
+}
+
+/* EMPTY CART */
+.empty-cart {
+    text-align: center;
+    padding: 60px 30px;
+    color: var(--dark-gray);
+}
+
+.empty-cart i {
+    font-size: 80px;
+    margin-bottom: 20px;
+    opacity: 0.3;
+    color: var(--primary-color);
+}
+
+.empty-cart h3 {
+    font-size: 26px;
+    margin-bottom: 15px;
+    color: var(--secondary-color);
+}
+
+.empty-cart p {
+    font-size: 16px;
+    margin-bottom: 30px;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.empty-cart .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+    box-shadow: 0 4px 10px rgba(31, 170, 89, 0.2);
+}
+
+.empty-cart .action-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(31, 170, 89, 0.3);
+}
+
+/* ORDER SUMMARY */
+.order-summary {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 30px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 100px;
+    height: fit-content;
+}
+
+.order-summary h2 {
+    font-size: 24px;
+    color: var(--secondary-color);
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid var(--primary-light);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.order-summary h2 i {
+    color: var(--primary-color);
+}
+
+.summary-details {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.summary-label {
+    color: var(--dark-gray);
+    font-size: 15px;
+}
+
+.summary-value {
+    font-weight: 600;
+    color: var(--secondary-color);
+}
+
+.summary-row.subtotal .summary-value {
+    font-size: 18px;
+}
+
+.summary-row.total {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 2px solid var(--medium-gray);
+}
+
+.summary-row.total .summary-label {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--secondary-color);
+}
+
+.summary-row.total .summary-value {
+    font-size: 24px;
+    color: var(--primary-color);
+    font-weight: 700;
+}
+
+/* DISCOUNT CODE */
+.discount-section {
+    margin-bottom: 25px;
+    padding: 20px;
+    background-color: var(--light-gray);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--medium-gray);
+}
+
+.discount-section h3 {
+    font-size: 16px;
+    color: var(--secondary-color);
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.discount-section h3 i {
+    color: var(--primary-color);
+}
+
+.discount-input-group {
+    display: flex;
+    gap: 10px;
+}
+
+.discount-input {
+    flex: 1;
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: 1.5px solid var(--medium-gray);
+    font-size: 15px;
+    transition: var(--transition);
+}
+
+.discount-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--primary-light);
+    outline: none;
+}
+
+.apply-discount-btn {
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(31, 170, 89, 0.2);
+}
+
+.apply-discount-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(31, 170, 89, 0.3);
+}
+
+.applied-discount {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding: 10px 15px;
+    background-color: rgba(31, 170, 89, 0.1);
+    border-radius: 8px;
+    border: 1px solid var(--primary-color);
+}
+
+.discount-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.discount-info i {
+    color: var(--primary-color);
+}
+
+.discount-info span {
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.remove-discount {
+    background: none;
+    border: none;
+    color: var(--danger-color);
+    cursor: pointer;
+    font-size: 18px;
+    transition: var(--transition);
+}
+
+.remove-discount:hover {
+    transform: scale(1.2);
+}
+
+/* CHECKOUT BUTTON */
+.checkout-btn {
+    width: 100%;
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+    box-shadow: 0 4px 15px rgba(31, 170, 89, 0.3);
+}
+
+.checkout-btn:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(31, 170, 89, 0.4);
+}
+
+.checkout-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* PAYMENT METHODS */
+.payment-methods {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--medium-gray);
+}
+
+.payment-methods h3 {
+    font-size: 16px;
+    color: var(--secondary-color);
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.payment-methods h3 i {
+    color: var(--primary-color);
+}
+
+.payment-icons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.payment-icon {
+    width: 50px;
+    height: 30px;
+    background-color: var(--light-gray);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--dark-gray);
+    font-size: 20px;
+    border: 1px solid var(--medium-gray);
+}
+
+/* RECOMMENDATIONS */
+.recommendations {
+    margin-top: 50px;
+}
+
+.recommendations h2 {
+    font-size: 24px;
+    color: var(--secondary-color);
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.recommendations h2 i {
+    color: var(--primary-color);
+}
+
+.recommendations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 25px;
+}
+
+.product-card {
+    background: white;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    position: relative;
+}
+
+.product-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-hover);
+}
+
+.product-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: var(--primary-gradient);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    z-index: 2;
+    box-shadow: 0 3px 8px rgba(31, 170, 89, 0.3);
+}
+
+.product-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.product-card:hover .product-image {
+    transform: scale(1.05);
+}
+
+.product-info {
+    padding: 20px;
+}
+
+.product-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--secondary-color);
+    margin-bottom: 8px;
+    display: block;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.product-name:hover {
+    color: var(--primary-color);
+}
+
+.product-brand {
+    font-size: 14px;
+    color: var(--dark-gray);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.product-brand i {
+    color: var(--primary-color);
+    font-size: 12px;
+}
+
+.product-price {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 15px;
+}
+
+.price {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.add-to-cart-btn {
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 3px 8px rgba(31, 170, 89, 0.3);
+}
+
+.add-to-cart-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 5px 15px rgba(31, 170, 89, 0.4);
+}
+
+/* FOOTER */
+.footer {
+    background: var(--secondary-color);
+    color: white;
+    padding: 50px 30px 20px;
+    margin-top: auto;
+    background-image: linear-gradient(to bottom, #2d3748, #1a202c);
+}
+
+.footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 40px;
+}
+
+.footer-section h3 {
+    font-size: 18px;
+    margin-bottom: 25px;
+    color: white;
+    position: relative;
+    padding-bottom: 10px;
+}
+
+.footer-section h3::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 40px;
+    height: 3px;
+    background: var(--primary-gradient);
+    border-radius: 3px;
+}
+
+.footer-section p, .footer-section a {
+    color: #b0b7c3;
+    line-height: 1.6;
+    margin-bottom: 12px;
+    text-decoration: none;
+    transition: var(--transition);
+    display: block;
+}
+
+.footer-section a:hover {
+    color: white;
+    transform: translateX(5px);
+}
+
+.social-icons {
+    display: flex;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.social-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+    transition: var(--transition);
+}
+
+.social-icon:hover {
+    background: var(--primary-gradient);
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(31, 170, 89, 0.3);
+}
+
+.copyright {
+    text-align: center;
+    padding: 25px;
+    background-color: #1a202c;
+    color: #8a94a6;
+    font-size: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* MODAL */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 35px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: modalSlideIn 0.4s ease;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid var(--primary-light);
+}
+
+.modal-header h3 {
+    font-size: 22px;
+    color: var(--secondary-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.close-modal {
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: var(--dark-gray);
+    transition: var(--transition);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.close-modal:hover {
+    color: var(--danger-color);
+    background-color: var(--light-gray);
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes modalSlideIn {
+    from { opacity: 0; transform: translateY(-50px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* LOADING */
+.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    gap: 20px;
+}
+
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 3px solid var(--light-gray);
+    border-top: 3px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+.loading p {
+    color: var(--dark-gray);
+    font-size: 16px;
+}
+
+/* UTILITY */
+.hidden {
+    display: none !important;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .header-container {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .nav-links {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .cart-item {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+    
+    .item-controls {
+        align-items: center;
+    }
+    
+    .item-actions {
+        justify-content: center;
+    }
+    
+    .discount-input-group {
+        flex-direction: column;
+    }
+    
+    .apply-discount-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .recommendations-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .header {
+        padding: 15px;
+    }
+    
+    .cart-items-container, .order-summary {
+        padding: 20px;
+    }
+    
+    .item-attributes {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .attribute {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .modal-content {
+        padding: 25px 20px;
+        width: 95%;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <div class="header-container">
+        <a href="home.html" class="logo">
+            <i class="fas fa-shoe-prints"></i>
+            Shoe Store
+        </a>
+        
+        <div class="nav-links">
+            <a href="home.html" class="nav-link">Home</a>
+            <a href="shop.html" class="nav-link">Shop</a>
+            <a href="cart.html" class="nav-link active">Cart</a>
+            <a href="profile.html" class="nav-link">Profile</a>
+            <a href="orders.html" class="nav-link">Orders</a>
+            
+            <div class="cart-icon" onclick="location.href='cart.html'">
+                <i class="fas fa-shopping-cart"></i>
+                <div class="cart-count" id="cartCount">0</div>
+            </div>
+            
+            <div class="profile-icon" onclick="location.href='profile.html'">
+                <i class="fas fa-user-circle"></i>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- MAIN CONTAINER -->
+<div class="main-container">
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <h1><i class="fas fa-shopping-cart"></i> Shopping Cart</h1>
+        <a href="shop.html" class="continue-shopping">
+            <i class="fas fa-arrow-left"></i> Continue Shopping
+        </a>
+    </div>
+    
+    <!-- CART LAYOUT -->
+    <div class="cart-layout">
+        <!-- CART ITEMS -->
+        <div class="cart-items-container">
+            <div class="cart-header">
+                <h2><i class="fas fa-box"></i> Your Items (<span id="itemCount">0</span>)</h2>
+                <button class="clear-cart-btn" id="clearCartBtn">
+                    <i class="fas fa-trash"></i> Clear Cart
+                </button>
+            </div>
+            
+            <div class="cart-items-list" id="cartItemsList">
+                <!-- Cart items will be loaded here -->
+            </div>
+        </div>
+        
+        <!-- ORDER SUMMARY -->
+        <div class="order-summary">
+            <h2><i class="fas fa-receipt"></i> Order Summary</h2>
+            
+            <div class="summary-details">
+                <div class="summary-row subtotal">
+                    <span class="summary-label">Subtotal</span>
+                    <span class="summary-value" id="subtotal">$0.00</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span class="summary-label">Shipping</span>
+                    <span class="summary-value" id="shipping">$5.99</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span class="summary-label">Tax</span>
+                    <span class="summary-value" id="tax">$0.00</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span class="summary-label">Discount</span>
+                    <span class="summary-value" id="discount">-$0.00</span>
+                </div>
+                
+                <div class="summary-row total">
+                    <span class="summary-label">Total</span>
+                    <span class="summary-value" id="total">$0.00</span>
+                </div>
+            </div>
+            
+            <!-- DISCOUNT CODE -->
+            <div class="discount-section" id="discountSection">
+                <h3><i class="fas fa-tag"></i> Discount Code</h3>
+                <div class="discount-input-group">
+                    <input type="text" class="discount-input" id="discountCode" placeholder="Enter discount code">
+                    <button class="apply-discount-btn" id="applyDiscountBtn">
+                        <i class="fas fa-check"></i> Apply
+                    </button>
+                </div>
+                <div class="applied-discount hidden" id="appliedDiscount">
+                    <div class="discount-info">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="discountText">DISCOUNT10 Applied</span>
+                    </div>
+                    <button class="remove-discount" id="removeDiscountBtn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- CHECKOUT BUTTON -->
+            <button class="checkout-btn" id="checkoutBtn" disabled>
+                <i class="fas fa-lock"></i> Proceed to Checkout
+            </button>
+            
+            <!-- PAYMENT METHODS -->
+            <div class="payment-methods">
+                <h3><i class="fas fa-credit-card"></i> Secure Payment</h3>
+                <div class="payment-icons">
+                    <div class="payment-icon"><i class="fab fa-cc-visa"></i></div>
+                    <div class="payment-icon"><i class="fab fa-cc-mastercard"></i></div>
+                    <div class="payment-icon"><i class="fab fa-cc-amex"></i></div>
+                    <div class="payment-icon"><i class="fab fa-cc-paypal"></i></div>
+                    <div class="payment-icon"><i class="fab fa-apple-pay"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- RECOMMENDATIONS -->
+    <div class="recommendations">
+        <h2><i class="fas fa-fire"></i> You Might Also Like</h2>
+        <div class="recommendations-grid" id="recommendationsGrid">
+            <!-- Recommended products will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<!-- EMPTY CART MODAL CONTENT -->
+<div class="hidden" id="emptyCartTemplate">
+    <div class="empty-cart">
+        <i class="fas fa-shopping-cart"></i>
+        <h3>Your Cart is Empty</h3>
+        <p>Looks like you haven't added any shoes to your cart yet. Start shopping to find your perfect pair!</p>
+        <a href="shop.html" class="action-btn">
+            <i class="fas fa-shopping-bag"></i> Start Shopping
+        </a>
+    </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal" id="checkoutModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-lock"></i> Checkout</h3>
+            <button class="close-modal" id="closeCheckoutModal">&times;</button>
+        </div>
+        
+        <div id="checkoutContent">
+            <!-- Checkout steps will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-section">
+            <h3>Shoe Store</h3>
+            <p>Your one-stop destination for premium footwear. Quality, comfort, and style in every step.</p>
+            <div class="social-icons">
+                <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-icon"><i class="fab fa-pinterest"></i></a>
+            </div>
+        </div>
+        
+        <div class="footer-section">
+            <h3>Quick Links</h3>
+            <a href="home.html">Home</a>
+            <a href="shop.html">Shop</a>
+            <a href="about.html">About Us</a>
+            <a href="contact.html">Contact Us</a>
+            <a href="faq.html">FAQ</a>
+        </div>
+        
+        <div class="footer-section">
+            <h3>Customer Service</h3>
+            <a href="shipping.html">Shipping Policy</a>
+            <a href="returns.html">Returns & Exchanges</a>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+            <a href="size-guide.html">Size Guide</a>
+        </div>
+        
+        <div class="footer-section">
+            <h3>Contact Info</h3>
+            <p><i class="fas fa-map-marker-alt"></i> 123 Shoe Street, Fashion City</p>
+            <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+            <p><i class="fas fa-envelope"></i> support@shoestore.com</p>
+        </div>
+    </div>
+</footer>
+
+<div class="copyright">
+    &copy; 2023 Shoe Store. All rights reserved.
+</div>
+
+<script>
+// Global variables
+let cart = [];
+let currentUser = null;
+let appliedDiscount = null;
+const DISCOUNT_CODES = {
+    'WELCOME10': { type: 'percentage', value: 10, minAmount: 50 },
+    'SAVE15': { type: 'percentage', value: 15, minAmount: 100 },
+    'FREESHIP': { type: 'shipping', value: 5.99 },
+    'FLAT20': { type: 'fixed', value: 20, minAmount: 100 }
+};
+const TAX_RATE = 0.10;
+const SHIPPING_FEE = 5.99;
+const FREE_SHIPPING_THRESHOLD = 100;
+
+// Initialize the page
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if user is logged in
+    checkLoginStatus();
+    
+    // Load cart data
+    loadCart();
+    
+    // Setup event listeners
+    setupEventListeners();
+    
+    // Load recommendations
+    loadRecommendations();
+});
+
+function checkLoginStatus() {
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    if (!user) {
+        // Create demo user if none exists
+        createDemoUser();
+    } else {
+        currentUser = user;
+    }
+}
+
+function createDemoUser() {
+    const demoUser = {
+        id: 'user-' + Date.now(),
+        firstName: 'John',
+        lastName: 'Doe',
+        fullName: 'John Doe',
+        email: 'john.doe@example.com',
+        phone: '+1 (555) 123-4567',
+        createdAt: new Date().toISOString()
+    };
+    
+    // Save demo user
+    localStorage.setItem('currentUser', JSON.stringify(demoUser));
+    currentUser = demoUser;
+}
+
+function loadCart() {
+    const storedCart = JSON.parse(localStorage.getItem('shoeStoreCart')) || [];
+    
+    // Filter cart items for current user or items without userId (guest items)
+    cart = storedCart.filter(item => !item.userId || item.userId === currentUser.id);
+    
+    // If cart is empty, create demo items
+    if (cart.length === 0 && !localStorage.getItem('cartInitialized')) {
+        createDemoCartItems();
+        loadCart(); // Reload cart with demo items
+        localStorage.setItem('cartInitialized', 'true');
+        return;
+    }
+    
+    updateCartDisplay();
+    updateCartCount();
+}
+
+function createDemoCartItems() {
+    const demoCart = [
+        {
+            id: 'cart-' + Date.now(),
+            product: {
+                id: 'prod-1',
+                name: 'Nike Air Max 270',
+                brand: 'Nike',
+                price: 149.99,
+                image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                category: 'Running'
+            },
+            quantity: 1,
+            size: '10',
+            color: 'Black/White',
+            addedDate: new Date().toISOString(),
+            userId: currentUser.id
+        },
+        {
+            id: 'cart-' + (Date.now() + 1),
+            product: {
+                id: 'prod-2',
+                name: 'Adidas Ultraboost 21',
+                brand: 'Adidas',
+                price: 179.99,
+                image: 'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                category: 'Running'
+            },
+            quantity: 2,
+            size: '9.5',
+            color: 'Blue',
+            addedDate: new Date().toISOString(),
+            userId: currentUser.id
+        }
+    ];
+    
+    localStorage.setItem('shoeStoreCart', JSON.stringify(demoCart));
+}
+
+function updateCartDisplay() {
+    const cartItemsList = document.getElementById('cartItemsList');
+    const itemCount = document.getElementById('itemCount');
+    
+    if (cart.length === 0) {
+        // Show empty cart message
+        cartItemsList.innerHTML = document.getElementById('emptyCartTemplate').innerHTML;
+        itemCount.textContent = '0';
+        updateSummary();
+        return;
+    }
+    
+    // Clear current list
+    cartItemsList.innerHTML = '';
+    
+    // Add each cart item to the list
+    cart.forEach(item => {
+        const cartItemElement = createCartItemElement(item);
+        cartItemsList.appendChild(cartItemElement);
+    });
+    
+    itemCount.textContent = cart.length;
+    updateSummary();
+}
+
+function createCartItemElement(item) {
+    const cartItem = document.createElement('div');
+    cartItem.className = 'cart-item';
+    cartItem.dataset.id = item.id;
+    
+    const product = item.product || {};
+    const subtotal = (product.price || 0) * (item.quantity || 1);
+    
+    cartItem.innerHTML = `
+        <img src="${product.image || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80'}" 
+             alt="${product.name || 'Product'}" class="item-image">
+        
+        <div class="item-details">
+            <a href="product.html?id=${product.id}" class="item-name">${product.name || 'Product Name'}</a>
+            <div class="item-brand">
+                <i class="fas fa-tag"></i> ${product.brand || 'Brand'}
+            </div>
+            
+            <div class="item-attributes">
+                <div class="attribute">
+                    <i class="fas fa-ruler"></i> Size: ${item.size || 'N/A'}
+                </div>
+                <div class="attribute">
+                    <i class="fas fa-palette"></i> Color: ${item.color || 'N/A'}
+                </div>
+            </div>
+            
+            <div class="item-actions">
+                <button class="wishlist-btn" onclick="moveToWishlist('${item.id}')">
+                    <i class="far fa-heart"></i> Save for later
+                </button>
+                <button class="remove-btn" onclick="removeCartItem('${item.id}')">
+                    <i class="fas fa-trash"></i> Remove
+                </button>
+            </div>
+        </div>
+        
+        <div class="item-controls">
+            <div class="item-price">$${(product.price || 0).toFixed(2)}</div>
+            
+            <div class="quantity-controls">
+                <button class="quantity-btn decrease" onclick="updateQuantity('${item.id}', -1)" ${(item.quantity || 1) <= 1 ? 'disabled' : ''}>
+                    <i class="fas fa-minus"></i>
+                </button>
+                <input type="number" class="quantity-input" value="${item.quantity || 1}" min="1" max="99" 
+                       onchange="updateQuantityInput('${item.id}', this.value)" onblur="validateQuantity('${item.id}', this)">
+                <button class="quantity-btn increase" onclick="updateQuantity('${item.id}', 1)">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            
+            <div class="item-total">$${subtotal.toFixed(2)}</div>
+        </div>
+    `;
+    
+    return cartItem;
+}
+
+function updateSummary() {
+    // Calculate subtotal
+    const subtotal = cart.reduce((sum, item) => {
+        const product = item.product || {};
+        return sum + (product.price || 0) * (item.quantity || 1);
+    }, 0);
+    
+    // Calculate shipping
+    let shipping = SHIPPING_FEE;
+    if (subtotal >= FREE_SHIPPING_THRESHOLD) {
+        shipping = 0;
+    }
+    
+    // Apply discount if any
+    let discount = 0;
+    let discountApplied = false;
+    
+    if (appliedDiscount) {
+        const discountInfo = DISCOUNT_CODES[appliedDiscount];
+        if (discountInfo) {
+            discountApplied = true;
+            if (discountInfo.type === 'percentage') {
+                if (subtotal >= (discountInfo.minAmount || 0)) {
+                    discount = subtotal * (discountInfo.value / 100);
+                } else {
+                    // Remove discount if minimum amount not met
+                    appliedDiscount = null;
+                    document.getElementById('appliedDiscount').classList.add('hidden');
+                    document.getElementById('discountCode').value = '';
+                    showNotification(`Minimum purchase of $${discountInfo.minAmount} required for this discount`, 'error');
+                }
+            } else if (discountInfo.type === 'fixed') {
+                if (subtotal >= (discountInfo.minAmount || 0)) {
+                    discount = discountInfo.value;
+                } else {
+                    appliedDiscount = null;
+                    document.getElementById('appliedDiscount').classList.add('hidden');
+                    document.getElementById('discountCode').value = '';
+                    showNotification(`Minimum purchase of $${discountInfo.minAmount} required for this discount`, 'error');
+                }
+            } else if (discountInfo.type === 'shipping') {
+                discount = Math.min(shipping, discountInfo.value);
+            }
+        }
+    }
+    
+    // Calculate tax
+    const taxableAmount = Math.max(0, subtotal - discount);
+    const tax = taxableAmount * TAX_RATE;
+    
+    // Calculate total
+    const total = subtotal + shipping + tax - discount;
+    
+    // Update UI
+    document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+    document.getElementById('shipping').textContent = shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`;
+    document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+    document.getElementById('discount').textContent = discount > 0 ? `-$${discount.toFixed(2)}` : '$0.00';
+    document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+    
+    // Enable/disable checkout button
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    if (cart.length > 0) {
+        checkoutBtn.disabled = false;
+    } else {
+        checkoutBtn.disabled = true;
+    }
+    
+    // Update shipping note
+    if (shipping === 0 && subtotal < FREE_SHIPPING_THRESHOLD && appliedDiscount && DISCOUNT_CODES[appliedDiscount]?.type === 'shipping') {
+        // Discount applied for free shipping
+    } else if (shipping === 0 && subtotal >= FREE_SHIPPING_THRESHOLD) {
+        // Free shipping due to amount
+        document.getElementById('shipping').innerHTML = 'FREE <span style="font-size: 12px; color: var(--primary-color);">(Over $100)</span>';
+    }
+    
+    // Update discount display
+    if (discountApplied) {
+        const discountElement = document.getElementById('appliedDiscount');
+        discountElement.classList.remove('hidden');
+        document.getElementById('discountText').textContent = `${appliedDiscount} Applied`;
+    }
+}
+
+function updateQuantity(itemId, change) {
+    const itemIndex = cart.findIndex(item => item.id === itemId);
+    if (itemIndex === -1) return;
+    
+    const newQuantity = cart[itemIndex].quantity + change;
+    
+    if (newQuantity < 1) {
+        removeCartItem(itemId);
+        return;
+    }
+    
+    if (newQuantity > 99) {
+        showNotification('Maximum quantity per item is 99', 'error');
+        return;
+    }
+    
+    cart[itemIndex].quantity = newQuantity;
+    saveCart();
+    
+    // Update the specific item's display
+    const quantityInput = document.querySelector(`[data-id="${itemId}"] .quantity-input`);
+    const decreaseBtn = document.querySelector(`[data-id="${itemId}"] .decrease`);
+    const itemTotal = document.querySelector(`[data-id="${itemId}"] .item-total`);
+    
+    if (quantityInput) quantityInput.value = newQuantity;
+    if (decreaseBtn) decreaseBtn.disabled = newQuantity <= 1;
+    
+    // Update item total
+    const product = cart[itemIndex].product || {};
+    const subtotal = (product.price || 0) * newQuantity;
+    if (itemTotal) itemTotal.textContent = `$${subtotal.toFixed(2)}`;
+    
+    updateSummary();
+}
+
+function updateQuantityInput(itemId, value) {
+    const quantity = parseInt(value);
+    if (isNaN(quantity) || quantity < 1) {
+        updateQuantity(itemId, 0); // This will remove or reset
+        return;
+    }
+    
+    if (quantity > 99) {
+        showNotification('Maximum quantity per item is 99', 'error');
+        return;
+    }
+    
+    const itemIndex = cart.findIndex(item => item.id === itemId);
+    if (itemIndex === -1) return;
+    
+    const change = quantity - cart[itemIndex].quantity;
+    if (change !== 0) {
+        updateQuantity(itemId, change);
+    }
+}
+
+function validateQuantity(itemId, input) {
+    const value = parseInt(input.value);
+    if (isNaN(value) || value < 1) {
+        input.value = 1;
+        updateQuantity(itemId, 0);
+    }
+}
+
+function removeCartItem(itemId) {
+    if (!confirm('Are you sure you want to remove this item from your cart?')) return;
+    
+    const itemIndex = cart.findIndex(item => item.id === itemId);
+    if (itemIndex === -1) return;
+    
+    // Get product info for notification
+    const product = cart[itemIndex].product || {};
+    
+    // Remove from cart array
+    cart.splice(itemIndex, 1);
+    saveCart();
+    
+    // Remove from DOM
+    const cartItem = document.querySelector(`[data-id="${itemId}"]`);
+    if (cartItem) {
+        cartItem.style.opacity = '0';
+        cartItem.style.transform = 'translateX(-20px)';
+        setTimeout(() => {
+            if (cartItem.parentNode) {
+                cartItem.parentNode.removeChild(cartItem);
+                updateCartDisplay();
+            }
+        }, 300);
+    }
+    
+    showNotification(`Removed ${product.name || 'item'} from cart`, 'success');
+}
+
+function moveToWishlist(itemId) {
+    const itemIndex = cart.findIndex(item => item.id === itemId);
+    if (itemIndex === -1) return;
+    
+    const item = cart[itemIndex];
+    const product = item.product || {};
+    
+    // Get wishlist from localStorage
+    const wishlist = JSON.parse(localStorage.getItem('shoeStoreWishlist')) || [];
+    
+    // Check if item already in wishlist
+    const existingIndex = wishlist.findIndex(w => w.productId === product.id && w.userId === currentUser.id);
+    
+    if (existingIndex === -1) {
+        // Add to wishlist
+        wishlist.push({
+            id: 'wish-' + Date.now(),
+            userId: currentUser.id,
+            productId: product.id,
+            productName: product.name,
+            productBrand: product.brand,
+            productPrice: product.price,
+            productImage: product.image,
+            addedDate: new Date().toISOString()
+        });
+        
+        localStorage.setItem('shoeStoreWishlist', JSON.stringify(wishlist));
+        
+        // Remove from cart
+        cart.splice(itemIndex, 1);
+        saveCart();
+        
+        updateCartDisplay();
+        
+        showNotification(`Added ${product.name || 'item'} to wishlist`, 'success');
+    } else {
+        showNotification('Item already in your wishlist', 'info');
+    }
+}
+
+function clearCart() {
+    if (cart.length === 0) return;
+    
+    if (!confirm('Are you sure you want to clear your entire cart? This action cannot be undone.')) return;
+    
+    // Remove all items from cart for current user
+    const storedCart = JSON.parse(localStorage.getItem('shoeStoreCart')) || [];
+    const updatedCart = storedCart.filter(item => item.userId !== currentUser.id);
+    
+    localStorage.setItem('shoeStoreCart', JSON.stringify(updatedCart));
+    
+    // Reset cart array
+    cart = [];
+    
+    // Update display
+    updateCartDisplay();
+    
+    showNotification('Cart cleared successfully', 'success');
+}
+
+function saveCart() {
+    // Get existing cart from localStorage
+    const storedCart = JSON.parse(localStorage.getItem('shoeStoreCart')) || [];
+    
+    // Remove current user's items
+    const otherItems = storedCart.filter(item => item.userId !== currentUser.id);
+    
+    // Add current cart items
+    const updatedCart = [...otherItems, ...cart];
+    
+    localStorage.setItem('shoeStoreCart', JSON.stringify(updatedCart));
+    updateCartCount();
+}
+
+function updateCartCount() {
+    const cartCount = document.getElementById('cartCount');
+    cartCount.textContent = cart.reduce((total, item) => total + (item.quantity || 1), 0);
+}
+
+function applyDiscount() {
+    const discountCodeInput = document.getElementById('discountCode');
+    const code = discountCodeInput.value.trim().toUpperCase();
+    
+    if (!code) {
+        showNotification('Please enter a discount code', 'error');
+        return;
+    }
+    
+    if (appliedDiscount === code) {
+        showNotification('This discount code is already applied', 'info');
+        return;
+    }
+    
+    const discountInfo = DISCOUNT_CODES[code];
+    
+    if (!discountInfo) {
+        showNotification('Invalid discount code', 'error');
+        return;
+    }
+    
+    // Calculate subtotal to check minimum amount
+    const subtotal = cart.reduce((sum, item) => {
+        const product = item.product || {};
+        return sum + (product.price || 0) * (item.quantity || 1);
+    }, 0);
+    
+    // Check minimum amount for percentage and fixed discounts
+    if ((discountInfo.type === 'percentage' || discountInfo.type === 'fixed') && discountInfo.minAmount) {
+        if (subtotal < discountInfo.minAmount) {
+            showNotification(`Minimum purchase of $${discountInfo.minAmount} required for this discount`, 'error');
+            return;
+        }
+    }
+    
+    appliedDiscount = code;
+    updateSummary();
+    
+    showNotification(`Discount code "${code}" applied successfully!`, 'success');
+    discountCodeInput.value = '';
+}
+
+function removeDiscount() {
+    appliedDiscount = null;
+    document.getElementById('appliedDiscount').classList.add('hidden');
+    document.getElementById('discountCode').value = '';
+    updateSummary();
+    showNotification('Discount removed', 'info');
+}
+
+function loadRecommendations() {
+    const recommendations = [
+        {
+            id: 'prod-3',
+            name: 'Converse Chuck Taylor',
+            brand: 'Converse',
+            price: 59.99,
+            image: 'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            category: 'Casual',
+            badge: 'Popular'
+        },
+        {
+            id: 'prod-4',
+            name: 'Puma RS-X',
+            brand: 'Puma',
+            price: 129.99,
+            image: 'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            category: 'Lifestyle',
+            badge: 'New'
+        },
+        {
+            id: 'prod-5',
+            name: 'New Balance 574',
+            brand: 'New Balance',
+            price: 89.99,
+            image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            category: 'Running',
+            badge: 'Classic'
+        },
+        {
+            id: 'prod-6',
+            name: 'Vans Old Skool',
+            brand: 'Vans',
+            price: 69.99,
+            image: 'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            category: 'Skateboarding',
+            badge: 'Trending'
+        }
+    ];
+    
+    const recommendationsGrid = document.getElementById('recommendationsGrid');
+    recommendationsGrid.innerHTML = '';
+    
+    recommendations.forEach(product => {
+        const productCard = createProductCard(product);
+        recommendationsGrid.appendChild(productCard);
+    });
+}
+
+function createProductCard(product) {
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    
+    card.innerHTML = `
+        ${product.badge ? `<div class="product-badge">${product.badge}</div>` : ''}
+        <img src="${product.image}" alt="${product.name}" class="product-image">
+        <div class="product-info">
+            <a href="product.html?id=${product.id}" class="product-name">${product.name}</a>
+            <div class="product-brand">
+                <i class="fas fa-tag"></i> ${product.brand}
+            </div>
+            <div class="product-price">
+                <span class="price">$${product.price.toFixed(2)}</span>
+                <button class="add-to-cart-btn" onclick="addToCartFromRecommendation('${product.id}')">
+                    <i class="fas fa-cart-plus"></i>
+                </button>
+            </div>
+        </div>
+    `;
+    
+    return card;
+}
+
+function addToCartFromRecommendation(productId) {
+    // In a real app, you would fetch product details from database
+    // For demo, we'll use hardcoded products
+    const products = {
+        'prod-3': {
+            id: 'prod-3',
+            name: 'Converse Chuck Taylor',
+            brand: 'Converse',
+            price: 59.99,
+            image: 'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            category: 'Casual'
+        },
+        'prod-4': {
+            id: 'prod-4',
+            name: 'Puma RS-X',
+            brand: 'Puma',
+            price: 129.99,
+            image: 'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            category: 'Lifestyle'
+        },
+        'prod-5': {
+            id: 'prod-5',
+            name: 'New Balance 574',
+            brand: 'New Balance',
+            price: 89.99,
+            image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            category: 'Running'
+        },
+        'prod-6': {
+            id: 'prod-6',
+            name: 'Vans Old Skool',
+            brand: 'Vans',
+            price: 69.99,
+            image: 'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            category: 'Skateboarding'
+        }
+    };
+    
+    const product = products[productId];
+    if (!product) return;
+    
+    // Check if product already in cart
+    const existingIndex = cart.findIndex(item => item.product?.id === productId);
+    
+    if (existingIndex !== -1) {
+        // Increase quantity
+        cart[existingIndex].quantity += 1;
+        showNotification(`Increased quantity of ${product.name}`, 'success');
+    } else {
+        // Add new item
+        const newItem = {
+            id: 'cart-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+            product: product,
+            quantity: 1,
+            size: '9', // Default size
+            color: 'Black', // Default color
+            addedDate: new Date().toISOString(),
+            userId: currentUser.id
+        };
+        
+        cart.push(newItem);
+        showNotification(`Added ${product.name} to cart`, 'success');
+    }
+    
+    saveCart();
+    updateCartDisplay();
+}
+
+function setupEventListeners() {
+    // Clear cart button
+    document.getElementById('clearCartBtn').addEventListener('click', clearCart);
+    
+    // Apply discount button
+    document.getElementById('applyDiscountBtn').addEventListener('click', applyDiscount);
+    
+    // Remove discount button
+    document.getElementById('removeDiscountBtn').addEventListener('click', removeDiscount);
+    
+    // Discount code input - allow Enter key
+    document.getElementById('discountCode').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            applyDiscount();
+        }
+    });
+    
+    // Checkout button
+    document.getElementById('checkoutBtn').addEventListener('click', proceedToCheckout);
+    
+    // Close checkout modal
+    document.getElementById('closeCheckoutModal').addEventListener('click', function() {
+        document.getElementById('checkoutModal').style.display = 'none';
+    });
+    
+    // Close modal when clicking outside
+    document.getElementById('checkoutModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            this.style.display = 'none';
+        }
+    });
+}
+
+function proceedToCheckout() {
+    if (cart.length === 0) {
+        showNotification('Your cart is empty', 'error');
+        return;
+    }
+    
+    // Check if user has a shipping address
+    const addresses = JSON.parse(localStorage.getItem('shoeStoreAddresses')) || [];
+    const userAddresses = addresses.filter(address => address.userId === currentUser.id);
+    
+    if (userAddresses.length === 0) {
+        showCheckoutStep('address');
+    } else {
+        showCheckoutStep('payment');
+    }
+}
+
+function showCheckoutStep(step) {
+    const checkoutContent = document.getElementById('checkoutContent');
+    const modal = document.getElementById('checkoutModal');
+    
+    if (step === 'address') {
+        checkoutContent.innerHTML = `
+            <div style="padding: 20px;">
+                <h4 style="margin-bottom: 20px; color: var(--secondary-color);">Shipping Address</h4>
+                <p style="color: var(--dark-gray); margin-bottom: 25px;">Please add a shipping address to continue with checkout.</p>
+                
+                <div style="text-align: center; margin: 30px 0;">
+                    <div style="font-size: 70px; color: var(--primary-color); opacity: 0.8; margin-bottom: 20px;">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <p style="color: var(--dark-gray); margin-bottom: 30px;">You don't have any saved addresses</p>
+                </div>
+                
+                <div style="display: flex; gap: 15px; justify-content: center;">
+                    <button class="cancel-btn" onclick="document.getElementById('checkoutModal').style.display='none'">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button class="save-btn" onclick="window.location.href='profile.html?section=addresses'">
+                        <i class="fas fa-plus"></i> Add Address
+                    </button>
+                </div>
+            </div>
+        `;
+    } else if (step === 'payment') {
+        // Calculate totals
+        const subtotal = cart.reduce((sum, item) => {
+            const product = item.product || {};
+            return sum + (product.price || 0) * (item.quantity || 1);
+        }, 0);
+        
+        let shipping = SHIPPING_FEE;
+        if (subtotal >= FREE_SHIPPING_THRESHOLD) {
+            shipping = 0;
+        }
+        
+        let discount = 0;
+        if (appliedDiscount) {
+            const discountInfo = DISCOUNT_CODES[appliedDiscount];
+            if (discountInfo) {
+                if (discountInfo.type === 'percentage') {
+                    discount = subtotal * (discountInfo.value / 100);
+                } else if (discountInfo.type === 'fixed') {
+                    discount = discountInfo.value;
+                } else if (discountInfo.type === 'shipping') {
+                    discount = Math.min(shipping, discountInfo.value);
+                }
+            }
+        }
+        
+        const taxableAmount = Math.max(0, subtotal - discount);
+        const tax = taxableAmount * TAX_RATE;
+        const total = subtotal + shipping + tax - discount;
+        
+        checkoutContent.innerHTML = `
+            <div style="padding: 20px;">
+                <h4 style="margin-bottom: 20px; color: var(--secondary-color);">Review & Payment</h4>
+                
+                <div style="margin-bottom: 25px;">
+                    <h5 style="margin-bottom: 15px; color: var(--secondary-color); font-size: 16px;">Order Summary</h5>
+                    <div style="background-color: var(--light-gray); padding: 20px; border-radius: var(--border-radius);">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Items (${cart.length})</span>
+                            <span>$${subtotal.toFixed(2)}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Shipping</span>
+                            <span>${shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Tax</span>
+                            <span>$${tax.toFixed(2)}</span>
+                        </div>
+                        ${discount > 0 ? `
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; color: var(--primary-color);">
+                            <span>Discount (${appliedDiscount})</span>
+                            <span>-$${discount.toFixed(2)}</span>
+                        </div>
+                        ` : ''}
+                        <div style="display: flex; justify-content: space-between; margin-top: 15px; padding-top: 15px; border-top: 2px solid var(--medium-gray); font-weight: bold; font-size: 18px;">
+                            <span>Total</span>
+                            <span>$${total.toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 25px;">
+                    <h5 style="margin-bottom: 15px; color: var(--secondary-color); font-size: 16px;">Payment Method</h5>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                        <div style="padding: 15px; border: 2px solid var(--medium-gray); border-radius: 8px; text-align: center; cursor: pointer; transition: var(--transition);"
+                             onclick="selectPaymentMethod('card', this)">
+                            <i class="fas fa-credit-card" style="font-size: 24px; margin-bottom: 10px; color: var(--primary-color);"></i>
+                            <div style="font-weight: 600; color: var(--secondary-color);">Credit Card</div>
+                        </div>
+                        <div style="padding: 15px; border: 2px solid var(--medium-gray); border-radius: 8px; text-align: center; cursor: pointer; transition: var(--transition);"
+                             onclick="selectPaymentMethod('paypal', this)">
+                            <i class="fab fa-paypal" style="font-size: 24px; margin-bottom: 10px; color: #003087;"></i>
+                            <div style="font-weight: 600; color: var(--secondary-color);">PayPal</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="paymentDetails" style="display: none;">
+                    <!-- Payment details will be shown here -->
+                </div>
+                
+                <div style="display: flex; gap: 15px; justify-content: center;">
+                    <button class="cancel-btn" onclick="document.getElementById('checkoutModal').style.display='none'">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button class="save-btn" id="placeOrderBtn" onclick="placeOrder()">
+                        <i class="fas fa-lock"></i> Place Order
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+    
+    modal.style.display = 'flex';
+}
+
+function selectPaymentMethod(method, element) {
+    // Remove selected class from all payment options
+    document.querySelectorAll('#checkoutContent > div > div > div > div').forEach(el => {
+        el.style.borderColor = 'var(--medium-gray)';
+        el.style.backgroundColor = 'white';
+    });
+    
+    // Add selected class to clicked element
+    element.style.borderColor = 'var(--primary-color)';
+    element.style.backgroundColor = 'var(--primary-light)';
+    
+    const paymentDetails = document.getElementById('paymentDetails');
+    
+    if (method === 'card') {
+        paymentDetails.style.display = 'block';
+        paymentDetails.innerHTML = `
+            <div style="margin-bottom: 25px;">
+                <h5 style="margin-bottom: 15px; color: var(--secondary-color); font-size: 16px;">Card Details</h5>
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--secondary-color); font-size: 14px;">Card Number</label>
+                        <input type="text" placeholder="1234 5678 9012 3456" style="width: 100%; padding: 12px; border: 1.5px solid var(--medium-gray); border-radius: 8px;">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--secondary-color); font-size: 14px;">Expiry Date</label>
+                            <input type="text" placeholder="MM/YY" style="width: 100%; padding: 12px; border: 1.5px solid var(--medium-gray); border-radius: 8px;">
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--secondary-color); font-size: 14px;">CVC</label>
+                            <input type="text" placeholder="123" style="width: 100%; padding: 12px; border: 1.5px solid var(--medium-gray); border-radius: 8px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    } else if (method === 'paypal') {
+        paymentDetails.style.display = 'block';
+        paymentDetails.innerHTML = `
+            <div style="text-align: center; padding: 20px; background-color: var(--light-gray); border-radius: var(--border-radius); margin-bottom: 25px;">
+                <i class="fab fa-paypal" style="font-size: 40px; color: #003087; margin-bottom: 15px;"></i>
+                <p style="color: var(--dark-gray);">You will be redirected to PayPal to complete your payment.</p>
+            </div>
+        `;
+    }
+}
+
+function placeOrder() {
+    // Create order
+    const orderId = 'order-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+    
+    // Calculate totals
+    const subtotal = cart.reduce((sum, item) => {
+        const product = item.product || {};
+        return sum + (product.price || 0) * (item.quantity || 1);
+    }, 0);
+    
+    let shipping = SHIPPING_FEE;
+    if (subtotal >= FREE_SHIPPING_THRESHOLD) {
+        shipping = 0;
+    }
+    
+    let discount = 0;
+    if (appliedDiscount) {
+        const discountInfo = DISCOUNT_CODES[appliedDiscount];
+        if (discountInfo) {
+            if (discountInfo.type === 'percentage') {
+                discount = subtotal * (discountInfo.value / 100);
+            } else if (discountInfo.type === 'fixed') {
+                discount = discountInfo.value;
+            } else if (discountInfo.type === 'shipping') {
+                discount = Math.min(shipping, discountInfo.value);
+            }
+        }
+    }
+    
+    const taxableAmount = Math.max(0, subtotal - discount);
+    const tax = taxableAmount * TAX_RATE;
+    const total = subtotal + shipping + tax - discount;
+    
+    // Get user's default address
+    const addresses = JSON.parse(localStorage.getItem('shoeStoreAddresses')) || [];
+    const defaultAddress = addresses.find(address => address.userId === currentUser.id && address.isDefault);
+    
+    // Create order object
+    const order = {
+        id: orderId,
+        userId: currentUser.id,
+        items: [...cart], // Copy cart items
+        subtotal: subtotal,
+        shipping: shipping,
+        tax: tax,
+        discount: discount,
+        discountCode: appliedDiscount,
+        total: total,
+        status: 'pending',
+        date: new Date().toISOString(),
+        shippingAddress: defaultAddress || null,
+        paymentMethod: 'Credit Card', // Default
+        trackingNumber: 'TRK' + Date.now().toString().substr(-8),
+        estimatedDelivery: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        carrier: 'UPS'
+    };
+    
+    // Save order to localStorage
+    const orders = JSON.parse(localStorage.getItem('shoeStoreOrders')) || [];
+    orders.push(order);
+    localStorage.setItem('shoeStoreOrders', JSON.stringify(orders));
+    
+    // Clear cart for current user
+    const storedCart = JSON.parse(localStorage.getItem('shoeStoreCart')) || [];
+    const updatedCart = storedCart.filter(item => item.userId !== currentUser.id);
+    localStorage.setItem('shoeStoreCart', JSON.stringify(updatedCart));
+    
+    // Reset local cart
+    cart = [];
+    appliedDiscount = null;
+    
+    // Update UI
+    updateCartDisplay();
+    updateCartCount();
+    
+    // Close modal
+    document.getElementById('checkoutModal').style.display = 'none';
+    
+    // Show success message
+    setTimeout(() => {
+        showOrderSuccess(orderId, total);
+    }, 500);
+}
+
+function showOrderSuccess(orderId, total) {
+    const modalContent = `
+        <div class="modal-content" style="max-width: 500px; text-align: center;">
+            <div class="modal-header">
+                <h3><i class="fas fa-check-circle" style="color: var(--primary-color);"></i> Order Confirmed!</h3>
+                <button class="close-modal" onclick="this.closest('.modal').style.display='none'">&times;</button>
+            </div>
+            <div style="padding: 30px;">
+                <div style="font-size: 80px; color: var(--primary-color); margin-bottom: 20px;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h4 style="margin-bottom: 15px; color: var(--secondary-color);">Thank You For Your Order!</h4>
+                <p style="color: var(--dark-gray); margin-bottom: 10px; line-height: 1.6;">
+                    Your order <strong>#${orderId.substring(0, 8)}</strong> has been placed successfully.
+                </p>
+                <p style="color: var(--dark-gray); margin-bottom: 25px; line-height: 1.6;">
+                    Total: <strong>$${total.toFixed(2)}</strong>
+                </p>
+                <p style="color: var(--dark-gray); margin-bottom: 30px; font-size: 14px;">
+                    A confirmation email has been sent to ${currentUser.email || 'your email address'}.
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <button class="save-btn" onclick="window.location.href='orders.html'">
+                        <i class="fas fa-shopping-bag"></i> View My Orders
+                    </button>
+                    <button class="cancel-btn" onclick="window.location.href='shop.html'">
+                        <i class="fas fa-shopping-bag"></i> Continue Shopping
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    showCustomModal(modalContent);
+}
+
+function showCustomModal(content) {
+    // Remove existing custom modal if any
+    const existingModal = document.getElementById('customModal');
+    if (existingModal) {
+        existingModal.remove();
+    }
+    
+    // Create new modal
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.id = 'customModal';
+    modal.innerHTML = content;
+    modal.style.display = 'flex';
+    
+    document.body.appendChild(modal);
+    
+    // Close modal when clicking outside
+    modal.addEventListener('click', function(e) {
+        if (e.target === this) {
+            this.style.display = 'none';
+        }
+    });
+}
+
+function showNotification(message, type = 'info') {
+    // Remove existing notifications
+    document.querySelectorAll('.notification').forEach(n => n.remove());
+    
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${type === 'error' ? '#ff4757' : type === 'success' ? '#1faa59' : '#2d98da'};
+        color: white;
+        padding: 15px 25px;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        animation: slideInRight 0.3s ease;
+        max-width: 400px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-weight: 500;
+    `;
+    notification.innerHTML = `
+        <i class="fas ${type === 'error' ? 'fa-exclamation-circle' : type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}" 
+           style="margin-right: 12px; font-size: 20px;"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Remove notification after 4 seconds
+    setTimeout(() => {
+        notification.style.animation = 'slideOutRight 0.3s ease';
+        setTimeout(() => {
+            if (notification.parentNode) {
+                document.body.removeChild(notification);
+            }
+        }, 300);
+    }, 4000);
+}
+
+// Add CSS for notification animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideInRight {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideOutRight {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+    }
+`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>

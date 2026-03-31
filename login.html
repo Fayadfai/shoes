@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login | Shoe Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+body {
+    height: 100vh;
+    background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                url('https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2050&q=80');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Overlay */
+.overlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: rgba(31, 170, 89, 0.15);
+    z-index: 0;
+}
+
+/* BACK BUTTON */
+.back-btn {
+    position: fixed;
+    top: 25px;
+    left: 25px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    background: white;
+    font-size: 22px;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.back-btn:hover {
+    background: #1faa59;
+    color: white;
+    transform: translateX(-5px);
+}
+
+/* LOGIN CONTAINER */
+.login-container {
+    background: rgba(255, 255, 255, 0.97);
+    width: 450px;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+    animation: scaleIn 0.8s ease;
+    position: relative;
+    z-index: 1;
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* BRAND LOGO */
+.brand-logo {
+    text-align: center;
+    margin-bottom: 25px;
+}
+.brand-logo i {
+    font-size: 45px;
+    color: #1faa59;
+    background: rgba(31, 170, 89, 0.1);
+    padding: 15px;
+    border-radius: 50%;
+}
+
+/* LOGIN MODE SWITCHER */
+.login-mode-switcher {
+    display: flex;
+    background: #f5f7fa;
+    border-radius: 12px;
+    padding: 5px;
+    margin-bottom: 30px;
+    border: 1px solid #e2e8f0;
+}
+
+.mode-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: #666;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.mode-btn.active {
+    background: white;
+    color: #1faa59;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border: 1px solid rgba(31, 170, 89, 0.2);
+}
+
+.mode-btn i {
+    font-size: 16px;
+}
+
+/* HEADINGS */
+h2 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #1a202c;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.subtitle {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #666;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* INPUTS */
+.input-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+.input-group input {
+    width: 100%;
+    padding: 15px 15px 15px 45px;
+    border-radius: 10px;
+    border: 1.5px solid #ddd;
+    outline: none;
+    font-size: 15px;
+    transition: all 0.3s;
+    background: rgba(255, 255, 255, 0.9);
+    color: #2d3748;
+}
+.input-group input:focus {
+    border-color: #1faa59;
+    box-shadow: 0 0 0 3px rgba(31, 170, 89, 0.1);
+}
+.input-group i {
+    position: absolute;
+    left: 15px;
+    top: 15px;
+    color: #888;
+    font-size: 18px;
+}
+.input-group input:focus + i {
+    color: #1faa59;
+}
+
+/* REMEMBER ME */
+.remember-forgot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+.remember-me {
+    display: flex;
+    align-items: center;
+}
+.remember-me input {
+    margin-right: 8px;
+    accent-color: #1faa59;
+}
+.forgot-password {
+    color: #1faa59;
+    text-decoration: none;
+    font-weight: 500;
+}
+.forgot-password:hover {
+    text-decoration: underline;
+}
+
+/* ADMIN ACCESS INFO */
+.admin-access-info {
+    background: linear-gradient(135deg, #f7fafc, #edf2f7);
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    display: none;
+}
+.admin-access-info i {
+    color: #1faa59;
+    font-size: 18px;
+}
+.admin-access-info span {
+    font-size: 13px;
+    color: #4a5568;
+}
+.admin-access-info .key-code {
+    margin-left: auto;
+    background: #1faa59;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+/* ADMIN CREDENTIALS PANEL */
+.admin-credentials-panel {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border: 1px solid #dee2e6;
+    display: none;
+}
+.admin-credentials-panel h4 {
+    color: #2d3748;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+}
+.admin-credentials-panel h4 i {
+    color: #1faa59;
+}
+.credential-item {
+    background: white;
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.credential-item:last-child {
+    margin-bottom: 0;
+}
+.credential-username {
+    font-weight: 600;
+    color: #2d3748;
+}
+.credential-password {
+    color: #1faa59;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+.credential-role {
+    font-size: 12px;
+    color: #718096;
+    margin-left: 10px;
+    padding: 2px 8px;
+    background: #f1f3f9;
+    border-radius: 4px;
+}
+
+/* LOGIN BUTTON */
+.login-btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(to right, #1faa59, #148a48);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 5px 15px rgba(31, 170, 89, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.login-btn:hover {
+    background: linear-gradient(to right, #148a48, #0c7c3f);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(31, 170, 89, 0.5);
+}
+.login-btn:active {
+    transform: translateY(0);
+}
+.login-btn i {
+    margin-left: 8px;
+    font-size: 18px;
+}
+
+/* EXTRA LINKS */
+.extra {
+    text-align: center;
+    margin-top: 25px;
+    color: #666;
+    font-size: 15px;
+}
+.extra span {
+    color: #1faa59;
+    cursor: pointer;
+    font-weight: 600;
+    margin-left: 5px;
+}
+.extra span:hover {
+    text-decoration: underline;
+}
+
+/* SECURITY NOTE */
+.security-note {
+    margin-top: 20px;
+    padding: 15px;
+    background: rgba(255, 71, 87, 0.05);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 71, 87, 0.1);
+    text-align: center;
+    font-size: 13px;
+    color: #718096;
+    display: none;
+}
+.security-note i {
+    color: #ff4757;
+    margin-right: 8px;
+}
+
+/* ALREADY LOGGED IN PANEL */
+.already-logged-in-panel {
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border: 1px solid #a5d6a7;
+    text-align: center;
+    display: none;
+}
+.already-logged-in-panel h4 {
+    color: #2d3748;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 18px;
+}
+.already-logged-in-panel h4 i {
+    color: #1faa59;
+}
+.already-logged-in-panel p {
+    color: #4a5568;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+.already-logged-in-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+.logged-in-btn {
+    padding: 12px 25px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+.logged-in-btn.primary {
+    background: linear-gradient(to right, #1faa59, #148a48);
+    color: white;
+}
+.logged-in-btn.secondary {
+    background: #f5f7fa;
+    color: #4a5568;
+    border: 1px solid #ddd;
+}
+.logged-in-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* ANIMATIONS */
+@keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(31, 170, 89, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(31, 170, 89, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(31, 170, 89, 0); }
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* CUSTOM ALERT STYLES */
+.custom-alert {
+    position: fixed !important;
+    top: 100px !important;
+    right: 30px !important;
+    background: #1faa59 !important;
+    color: white !important;
+    padding: 15px 25px !important;
+    border-radius: 10px !important;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2) !important;
+    z-index: 9999 !important;
+    display: flex !important;
+    align-items: center !important;
+    animation: slideIn 0.5s ease !important;
+    max-width: 400px !important;
+    font-family: 'Poppins', sans-serif !important;
+    font-weight: 500 !important;
+    font-size: 14px !important;
+}
+.custom-alert.error {
+    background: #ff4757 !important;
+}
+.custom-alert.success {
+    background: #1faa59 !important;
+}
+.custom-alert.info {
+    background: #2d98da !important;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 480px) {
+    .login-container {
+        width: 90%;
+        padding: 30px 25px;
+    }
+    .back-btn {
+        top: 15px;
+        left: 15px;
+        width: 45px;
+        height: 45px;
+    }
+    .admin-credentials-panel {
+        padding: 15px;
+    }
+    .credential-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+    .credential-role {
+        margin-left: 0;
+    }
+    .already-logged-in-buttons {
+        flex-direction: column;
+    }
+    .logged-in-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    .custom-alert {
+        top: 20px !important;
+        right: 20px !important;
+        left: 20px !important;
+        max-width: calc(100% - 40px) !important;
+    }
+}
+</style>
+</head>
+<body>
+<div class="overlay"></div>
+
+<button class="back-btn" onclick="window.location.href='index.html'">
+    <i class="fas fa-arrow-left"></i>
+</button>
+
+<div class="login-container">
+    <div class="brand-logo">
+        <i class="fas fa-shoe-prints"></i>
+    </div>
+    
+    <!-- Already Logged In Panel (Hidden by default) -->
+    <div class="already-logged-in-panel" id="alreadyLoggedInPanel">
+        <h4><i class="fas fa-user-check"></i> Already Logged In</h4>
+        <p id="loggedInMessage">You are already logged in as <strong id="loggedInName">User</strong>.</p>
+        <div class="already-logged-in-buttons">
+            <button class="logged-in-btn primary" id="goToDashboardBtn">
+                <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+            </button>
+            <button class="logged-in-btn secondary" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </div>
+    
+    <!-- Login Form (Visible by default) -->
+    <div id="loginForm">
+        <div class="login-mode-switcher">
+            <button class="mode-btn active" id="clientModeBtn" onclick="switchMode('client')">
+                <i class="fas fa-user"></i> Client Login
+            </button>
+            <button class="mode-btn" id="adminModeBtn" onclick="switchMode('admin')">
+                <i class="fas fa-user-shield"></i> Admin Login
+            </button>
+        </div>
+        
+        <h2 id="loginTitle">Client Login</h2>
+        <p class="subtitle" id="loginSubtitle">
+            Welcome back to Shoe Store
+        </p>
+        
+        <div class="admin-access-info" id="adminAccessInfo">
+            <i class="fas fa-key"></i>
+            <span>Hardcoded Admin Credentials Required</span>
+            <div class="key-code">ADMIN-2023</div>
+        </div>
+
+        <div class="admin-credentials-panel" id="adminCredentialsPanel">
+            <h4><i class="fas fa-info-circle"></i> Default Admin Credentials</h4>
+            <div class="credential-item">
+                <div>
+                    <span class="credential-username">admin</span>
+                    <span class="credential-role">Super Admin</span>
+                </div>
+                <span class="credential-password">Admin@2023</span>
+            </div>
+            <div class="credential-item">
+                <div>
+                    <span class="credential-username">manager</span>
+                    <span class="credential-role">Store Manager</span>
+                </div>
+                <span class="credential-password">Manager@2023</span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="loginInput" placeholder="Email Address">
+            <i class="fas fa-envelope"></i>
+        </div>
+
+        <div class="input-group">
+            <input type="password" id="password" placeholder="Password">
+            <i class="fas fa-lock"></i>
+        </div>
+        
+        <div class="remember-forgot">
+            <div class="remember-me">
+                <input type="checkbox" id="remember">
+                <label for="remember" id="rememberLabel">Remember me</label>
+            </div>
+            <a href="#" class="forgot-password" onclick="forgotPassword()">Forgot password?</a>
+        </div>
+
+        <button class="login-btn" onclick="login()">
+            <span id="loginBtnText">Login</span> <i class="fas fa-arrow-right"></i>
+        </button>
+
+        <div class="extra" id="signupLink">
+            Don't have an account? <span onclick="window.location.href='signup.html'">Sign up</span>
+        </div>
+        
+        <div class="security-note" id="securityNote">
+            <i class="fas fa-shield-alt"></i>
+            Admin area uses hardcoded credentials. No admin signup available.
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================
+// HARDCODED ADMIN CREDENTIALS (NO SIGNUP)
+// ============================================
+const HARDCODED_ADMINS = [
+    {
+        username: "admin",
+        password: "Admin@2023",
+        email: "admin@shoestore.com",
+        fullName: "System Administrator",
+        role: "Super Admin",
+        permissions: ["all"],
+        type: "hardcoded",
+        dashboard: "admin-dashboard.html"
+    },
+    {
+        username: "manager",
+        password: "Manager@2023",
+        email: "manager@shoestore.com",
+        fullName: "Store Manager",
+        role: "Manager",
+        permissions: ["view_orders", "manage_products", "view_reports", "manage_users"],
+        type: "hardcoded",
+        dashboard: "admin-dashboard.html"
+    },
+    {
+        username: "support",
+        password: "Support@2023",
+        email: "support@shoestore.com",
+        fullName: "Support Staff",
+        role: "Support",
+        permissions: ["view_orders", "view_users", "view_reports"],
+        type: "hardcoded",
+        dashboard: "admin-dashboard.html"
+    }
+];
+
+// ============================================
+// DEMO CLIENT ACCOUNTS (CAN SIGN UP)
+// ============================================
+const DEMO_CLIENTS = [
+    {
+        id: generateId(),
+        email: "demo@shoestore.com",
+        password: "Demo123!",
+        fullName: "Demo User",
+        phone: "+1234567890",
+        address: "123 Main St, New York, NY 10001",
+        createdAt: new Date().toISOString(),
+        type: "client",
+        dashboard: "index.html"
+    },
+    {
+        id: generateId(),
+        email: "john@example.com",
+        password: "John123!",
+        fullName: "John Doe",
+        phone: "+1234567891",
+        address: "456 Oak Ave, Los Angeles, CA 90001",
+        createdAt: new Date().toISOString(),
+        type: "client",
+        dashboard: "index.html"
+    }
+];
+
+// Current mode
+let currentMode = 'client';
+let isAlreadyLoggedIn = false;
+
+// Initialize demo client accounts only
+function initializeDemoAccounts() {
+    // Only initialize client accounts if none exist
+    const existingClients = JSON.parse(localStorage.getItem('shoeStoreUsers')) || [];
+    if (existingClients.length === 0) {
+        localStorage.setItem('shoeStoreUsers', JSON.stringify(DEMO_CLIENTS));
+    }
+    
+    // Clear any admin accounts from localStorage (admin accounts are hardcoded only)
+    localStorage.removeItem('shoeStoreAdmins');
+}
+
+// Check if user is already logged in
+function checkLoginStatus() {
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    const currentAdmin = JSON.parse(localStorage.getItem('currentAdmin'));
+    
+    if (currentUser || currentAdmin) {
+        isAlreadyLoggedIn = true;
+        const loginForm = document.getElementById('loginForm');
+        const alreadyLoggedInPanel = document.getElementById('alreadyLoggedInPanel');
+        const loggedInName = document.getElementById('loggedInName');
+        const loggedInMessage = document.getElementById('loggedInMessage');
+        const goToDashboardBtn = document.getElementById('goToDashboardBtn');
+        
+        // Show already logged in panel, hide login form
+        loginForm.style.display = 'none';
+        alreadyLoggedInPanel.style.display = 'block';
+        
+        if (currentUser) {
+            // Client is logged in
+            loggedInName.textContent = currentUser.fullName || currentUser.email;
+            loggedInMessage.textContent = `You are already logged in as a client.`;
+            goToDashboardBtn.innerHTML = '<i class="fas fa-home"></i> Go to Home';
+            goToDashboardBtn.onclick = function() {
+                window.location.href = currentUser.dashboard || "index.html";
+            };
+        } else if (currentAdmin) {
+            // Admin is logged in
+            loggedInName.textContent = currentAdmin.fullName || currentAdmin.username;
+            loggedInMessage.textContent = `You are already logged in as an admin (${currentAdmin.role}).`;
+            goToDashboardBtn.innerHTML = '<i class="fas fa-tachometer-alt"></i> Go to Admin Dashboard';
+            goToDashboardBtn.onclick = function() {
+                window.location.href = currentAdmin.dashboard || "admin-dashboard.html";
+            };
+        }
+        
+        // Set up logout button
+        document.getElementById('logoutBtn').onclick = function() {
+            logout();
+        };
+        
+        return true;
+    }
+    
+    return false;
+}
+
+// Logout function
+function logout() {
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('currentAdmin');
+    localStorage.removeItem('rememberedEmail');
+    localStorage.removeItem('rememberedAdmin');
+    
+    // Show login form, hide logged in panel
+    document.getElementById('loginForm').style.display = 'block';
+    document.getElementById('alreadyLoggedInPanel').style.display = 'none';
+    isAlreadyLoggedIn = false;
+    
+    // Reset mode to client
+    switchMode('client');
+    
+    showAlert("You have been logged out successfully.", "success");
+}
+
+// Switch between client and admin mode
+function switchMode(mode) {
+    if (isAlreadyLoggedIn) return; // Don't switch mode if already logged in
+    
+    currentMode = mode;
+    
+    const clientBtn = document.getElementById('clientModeBtn');
+    const adminBtn = document.getElementById('adminModeBtn');
+    const loginInput = document.getElementById('loginInput');
+    const adminInfo = document.getElementById('adminAccessInfo');
+    const adminCredentialsPanel = document.getElementById('adminCredentialsPanel');
+    const securityNote = document.getElementById('securityNote');
+    const signupLink = document.getElementById('signupLink');
+    const rememberLabel = document.getElementById('rememberLabel');
+    const loginTitle = document.getElementById('loginTitle');
+    const loginSubtitle = document.getElementById('loginSubtitle');
+    const loginBtnText = document.getElementById('loginBtnText');
+    
+    if (mode === 'client') {
+        // Client mode
+        clientBtn.classList.add('active');
+        adminBtn.classList.remove('active');
+        
+        loginTitle.textContent = 'Client Login';
+        loginSubtitle.textContent = 'Welcome back to Shoe Store';
+        loginInput.placeholder = 'Email Address';
+        loginInput.type = 'email';
+        loginBtnText.textContent = 'Login';
+        rememberLabel.textContent = 'Remember me';
+        
+        // Update icons
+        loginInput.previousElementSibling.className = 'fas fa-envelope';
+        
+        // Hide admin info
+        adminInfo.style.display = 'none';
+        adminCredentialsPanel.style.display = 'none';
+        securityNote.style.display = 'none';
+        signupLink.style.display = 'block';
+        
+    } else {
+        // Admin mode
+        adminBtn.classList.add('active');
+        clientBtn.classList.remove('active');
+        
+        loginTitle.textContent = 'Admin Portal';
+        loginSubtitle.textContent = 'Secure access to administration panel';
+        loginInput.placeholder = 'Admin Username or Email';
+        loginInput.type = 'text';
+        loginBtnText.textContent = 'Access Admin Panel';
+        rememberLabel.textContent = 'Remember this device';
+        
+        // Update icons
+        loginInput.previousElementSibling.className = 'fas fa-user-tie';
+        
+        // Show admin info
+        adminInfo.style.display = 'flex';
+        adminCredentialsPanel.style.display = 'block';
+        securityNote.style.display = 'block';
+        signupLink.style.display = 'none';
+    }
+    
+    // Clear input fields
+    document.getElementById('loginInput').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('loginInput').focus();
+}
+
+// Main login function
+function login() {
+    if (isAlreadyLoggedIn) {
+        showAlert("You are already logged in. Please logout first to login with another account.", "info");
+        return;
+    }
+    
+    const loginInput = document.getElementById('loginInput');
+    const passwordInput = document.getElementById('password');
+    const rememberMe = document.getElementById('remember').checked;
+    
+    const usernameOrEmail = loginInput.value.trim();
+    const password = passwordInput.value;
+    
+    // Validation
+    if (!usernameOrEmail || !password) {
+        showAlert("Please fill all fields", "error");
+        loginInput.focus();
+        return;
+    }
+    
+    if (currentMode === 'client') {
+        // Client login
+        clientLogin(usernameOrEmail, password, rememberMe);
+    } else {
+        // Admin login (hardcoded credentials only)
+        adminLogin(usernameOrEmail, password, rememberMe);
+    }
+}
+
+// Client login (uses localStorage for client accounts)
+function clientLogin(email, password, rememberMe) {
+    // Email validation for client login
+    if (!validateEmail(email)) {
+        showAlert("Please enter a valid email address", "error");
+        document.getElementById('loginInput').focus();
+        return;
+    }
+    
+    // Get stored users from localStorage
+    const users = JSON.parse(localStorage.getItem('shoeStoreUsers')) || [];
+    
+    // Find user by email
+    const user = users.find(u => u.email === email && u.password === password);
+    
+    if (user) {
+        // Store current user session
+        const userSession = {
+            ...user,
+            loginTime: new Date().toISOString(),
+            sessionId: 'user_' + Date.now()
+        };
+        
+        localStorage.setItem('currentUser', JSON.stringify(userSession));
+        
+        // If remember me is checked, store login info
+        if (rememberMe) {
+            localStorage.setItem('rememberedEmail', email);
+            localStorage.removeItem('rememberedAdmin'); // Clear admin remember
+        } else {
+            localStorage.removeItem('rememberedEmail');
+        }
+        
+        // Show success message
+        const loginBtn = document.querySelector('.login-btn');
+        loginBtn.innerHTML = '<i class="fas fa-check"></i> Login Successful!';
+        loginBtn.style.animation = 'pulse 1.5s infinite';
+        
+        setTimeout(() => {
+            showAlert(`Welcome back, ${user.fullName || 'User'}!`, "success");
+            
+            // Redirect to index page
+            setTimeout(() => {
+                window.location.href = user.dashboard || "index.html";
+            }, 1500);
+        }, 1000);
+    } else {
+        // Invalid credentials
+        showAlert("Invalid email or password. Please try again.", "error");
+        
+        // Shake animation for error
+        loginInputAnimation();
+        
+        // Clear password field
+        document.getElementById('password').value = '';
+        document.getElementById('password').focus();
+    }
+}
+
+// Admin login (hardcoded credentials only - NO SIGNUP)
+function adminLogin(usernameOrEmail, password, rememberMe) {
+    // Check against hardcoded admin accounts
+    let admin = null;
+    
+    // Try to find by username
+    admin = HARDCODED_ADMINS.find(a => 
+        (a.username === usernameOrEmail || a.email === usernameOrEmail) && 
+        a.password === password
+    );
+    
+    if (admin) {
+        // Store admin session
+        const adminSession = {
+            ...admin,
+            loginTime: new Date().toISOString(),
+            sessionId: 'admin_' + Date.now()
+        };
+        
+        // Remove password before storing in session
+        delete adminSession.password;
+        
+        localStorage.setItem('currentAdmin', JSON.stringify(adminSession));
+        
+        // Clear any user session
+        localStorage.removeItem('currentUser');
+        
+        // If remember me is checked, store admin username
+        if (rememberMe) {
+            localStorage.setItem('rememberedAdmin', admin.username);
+            localStorage.removeItem('rememberedEmail'); // Clear client remember
+        } else {
+            localStorage.removeItem('rememberedAdmin');
+        }
+        
+        // Log the admin login (for audit trail)
+        const adminLogs = JSON.parse(localStorage.getItem('adminLoginLogs')) || [];
+        adminLogs.push({
+            username: admin.username,
+            loginTime: new Date().toISOString(),
+            role: admin.role,
+            ip: "127.0.0.1"
+        });
+        localStorage.setItem('adminLoginLogs', JSON.stringify(adminLogs));
+        
+        // Show success message
+        const loginBtn = document.querySelector('.login-btn');
+        loginBtn.innerHTML = '<i class="fas fa-check"></i> Authentication Successful!';
+        loginBtn.style.animation = 'pulse 1.5s infinite';
+        
+        setTimeout(() => {
+            showAlert(`Welcome, ${admin.fullName} (${admin.role})!`, "success");
+            
+            // Redirect to admin dashboard
+            setTimeout(() => {
+                window.location.href = admin.dashboard || "admin-dashboard.html";
+            }, 1500);
+        }, 1000);
+    } else {
+        // Invalid credentials
+        showAlert("Invalid admin credentials. Access denied.", "error");
+        
+        // Shake animation for error
+        loginInputAnimation();
+        
+        // Increment failed attempts for this username/email
+        const failedAttempts = JSON.parse(localStorage.getItem('adminFailedAttempts')) || {};
+        failedAttempts[usernameOrEmail] = (failedAttempts[usernameOrEmail] || 0) + 1;
+        localStorage.setItem('adminFailedAttempts', JSON.stringify(failedAttempts));
+        
+        // Clear password field
+        document.getElementById('password').value = '';
+        document.getElementById('password').focus();
+        
+        // Lock account after 3 failed attempts (for security)
+        if (failedAttempts[usernameOrEmail] >= 3) {
+            showAlert("Account temporarily locked due to multiple failed attempts. Try again in 30 seconds.", "error");
+            document.querySelector('.login-btn').disabled = true;
+            
+            setTimeout(() => {
+                document.querySelector('.login-btn').disabled = false;
+                failedAttempts[usernameOrEmail] = 0;
+                localStorage.setItem('adminFailedAttempts', JSON.stringify(failedAttempts));
+                showAlert("Account unlocked. You can try again.", "info");
+            }, 30000); // 30 seconds lock
+        }
+    }
+}
+
+// ============================================
+// HELPER FUNCTIONS
+// ============================================
+
+function validateEmail(email) {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+}
+
+function showAlert(message, type = "info") {
+    // Remove existing alerts
+    document.querySelectorAll('.custom-alert').forEach(alert => alert.remove());
+    
+    // Create alert element
+    const alert = document.createElement('div');
+    alert.className = `custom-alert ${type}`;
+    alert.style.cssText = `
+        position: fixed;
+        top: 100px;
+        right: 30px;
+        background: ${type === 'error' ? '#ff4757' : type === 'success' ? '#1faa59' : '#2d98da'};
+        color: white;
+        padding: 15px 25px;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        animation: slideIn 0.5s ease;
+        max-width: 400px;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 500;
+        font-size: 14px;
+    `;
+    
+    const icon = type === 'error' ? 'fa-exclamation-triangle' : 
+                type === 'success' ? 'fa-check-circle' : 'fa-info-circle';
+    
+    alert.innerHTML = `
+        <i class="fas ${icon}" style="margin-right: 12px; font-size: 20px;"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(alert);
+    
+    // Remove alert after 5 seconds
+    setTimeout(() => {
+        alert.style.opacity = '0';
+        alert.style.transform = 'translateY(-20px)';
+        setTimeout(() => {
+            if (alert.parentNode) {
+                document.body.removeChild(alert);
+            }
+        }, 300);
+    }, 5000);
+}
+
+function loginInputAnimation() {
+    const loginInput = document.getElementById('loginInput');
+    const passwordInput = document.getElementById('password');
+    
+    loginInput.style.animation = 'shake 0.5s';
+    passwordInput.style.animation = 'shake 0.5s';
+    
+    setTimeout(() => {
+        loginInput.style.animation = '';
+        passwordInput.style.animation = '';
+    }, 500);
+}
+
+function forgotPassword() {
+    const loginInput = document.getElementById('loginInput').value.trim();
+    
+    if (!loginInput) {
+        showAlert("Please enter your email/username first", "info");
+        return;
+    }
+    
+    if (currentMode === 'client') {
+        // Check if email exists in client accounts
+        const users = JSON.parse(localStorage.getItem('shoeStoreUsers')) || [];
+        const user = users.find(u => u.email === loginInput);
+        
+        if (user) {
+            showAlert(`Password reset link sent to ${loginInput}`, "success");
+        } else {
+            showAlert("No account found with this email", "error");
+        }
+    } else {
+        // For admin password reset - show admin credentials
+        showAlert("Admin credentials are hardcoded. Please use the credentials shown above.", "info");
+    }
+}
+
+function generateId() {
+    return 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+}
+
+// ============================================
+// PAGE LOAD INITIALIZATION
+// ============================================
+
+window.onload = function() {
+    initializeDemoAccounts();
+    
+    // First check if user is already logged in
+    const isLoggedIn = checkLoginStatus();
+    
+    if (!isLoggedIn) {
+        // Check URL parameters for auto-switching to admin mode
+        const urlParams = new URLSearchParams(window.location.search);
+        const mode = urlParams.get('mode');
+        
+        if (mode === 'admin') {
+            switchMode('admin');
+        } else {
+            // Check for remembered login
+            const rememberedEmail = localStorage.getItem('rememberedEmail');
+            const rememberedAdmin = localStorage.getItem('rememberedAdmin');
+            
+            if (rememberedEmail) {
+                // Set to client mode and fill email
+                switchMode('client');
+                document.getElementById('loginInput').value = rememberedEmail;
+                document.getElementById('remember').checked = true;
+                document.getElementById('password').focus();
+            } else if (rememberedAdmin) {
+                // Set to admin mode and fill username
+                switchMode('admin');
+                document.getElementById('loginInput').value = rememberedAdmin;
+                document.getElementById('remember').checked = true;
+                document.getElementById('password').focus();
+            }
+        }
+    }
+};
+
+// Add enter key support
+document.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        login();
+    }
+});
+
+// Add CSS for animations
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>

@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Payment | Shoe Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- jsPDF library for PDF generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+body {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* HEADER */
+.header {
+    background: linear-gradient(135deg, #1faa59, #0c7c3f);
+    color: white;
+    padding: 15px 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.header-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+.logo {
+    display: flex;
+    align-items: center;
+    font-size: 24px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    color: white;
+}
+.logo i {
+    margin-right: 10px;
+    font-size: 28px;
+}
+
+/* BACK BUTTON */
+.back-btn {
+    background: white;
+    color: #1faa59;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+    text-decoration: none;
+}
+.back-btn:hover {
+    background: #f0f0f0;
+    transform: scale(1.05);
+}
+
+/* MAIN CONTAINER */
+.main-container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+}
+
+/* PAYMENT CONTAINER */
+.payment-container {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+}
+.payment-container h1 {
+    font-size: 28px;
+    margin-bottom: 10px;
+    color: #333;
+}
+.payment-subtitle {
+    color: #666;
+    margin-bottom: 30px;
+    font-size: 16px;
+}
+
+/* PAYMENT METHOD SELECTOR */
+.payment-method-selector {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+.payment-method {
+    flex: 1;
+    padding: 15px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.payment-method:hover {
+    border-color: #1faa59;
+    transform: translateY(-2px);
+}
+.payment-method.active {
+    border-color: #1faa59;
+    background: rgba(31, 170, 89, 0.05);
+    box-shadow: 0 5px 15px rgba(31, 170, 89, 0.1);
+}
+.payment-method i {
+    font-size: 24px;
+    margin-bottom: 10px;
+    color: #666;
+}
+.payment-method.active i {
+    color: #1faa59;
+}
+
+/* PAYMENT FORM */
+.payment-form {
+    margin-top: 20px;
+}
+.form-group {
+    margin-bottom: 20px;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #555;
+}
+.form-group input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 8px;
+    border: 1.5px solid #ddd;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+.form-group input:focus {
+    border-color: #1faa59;
+    box-shadow: 0 0 0 3px rgba(31, 170, 89, 0.1);
+    outline: none;
+}
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* CARD ICONS */
+.card-icons {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+}
+.card-icon {
+    width: 60px;
+    height: 40px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5f5f5;
+    color: #666;
+    font-size: 24px;
+    transition: all 0.3s;
+}
+.card-icon.active {
+    background: #1faa59;
+    color: white;
+}
+
+/* SECURE PAYMENT */
+.secure-payment {
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 30px 0;
+    text-align: center;
+    border: 1px solid #e0e0e0;
+}
+.secure-payment i {
+    font-size: 40px;
+    color: #1faa59;
+    margin-bottom: 15px;
+}
+.secure-payment p {
+    color: #666;
+    font-size: 14px;
+}
+
+/* PAY BUTTON */
+.pay-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(to right, #1faa59, #148a48);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+.pay-btn:hover {
+    background: linear-gradient(to right, #148a48, #0c7c3f);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(31, 170, 89, 0.3);
+}
+.pay-btn:active {
+    transform: translateY(0);
+}
+.pay-btn:disabled {
+    background: #cccccc;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* ORDER SUMMARY */
+.order-summary {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    align-self: start;
+    position: sticky;
+    top: 100px;
+}
+.order-summary h2 {
+    font-size: 24px;
+    margin-bottom: 25px;
+    color: #333;
+    border-bottom: 2px solid #1faa59;
+    padding-bottom: 10px;
+}
+
+/* ORDER ITEMS */
+.order-items {
+    margin-bottom: 30px;
+}
+.order-item {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+}
+.order-item:last-child {
+    border-bottom: none;
+}
+.order-item-img {
+    width: 80px;
+    height: 80px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid #ddd;
+}
+.order-item-details h4 {
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+.order-item-details p {
+    color: #666;
+    font-size: 14px;
+}
+
+/* PRODUCT DETAILS */
+.product-details-card {
+    background: #f9f9f9;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #e0e0e0;
+}
+.product-details-card h4 {
+    font-size: 18px;
+    margin-bottom: 15px;
+    color: #333;
+}
+.product-detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+}
+.product-detail-row:last-child {
+    border-bottom: none;
+}
+.product-detail-label {
+    font-weight: 500;
+    color: #666;
+}
+.product-detail-value {
+    font-weight: 600;
+    color: #333;
+}
+
+/* PRICE BREAKDOWN */
+.price-breakdown {
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    border: 1px solid #e0e0e0;
+}
+.price-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+.price-row:last-child {
+    border-bottom: none;
+}
+.price-row.total {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1faa59;
+    padding-top: 15px;
+}
+
+/* FOOTER */
+.footer {
+    background: #222;
+    color: white;
+    padding: 30px;
+    text-align: center;
+    margin-top: auto;
+}
+.copyright {
+    padding: 20px;
+    background: #111;
+    color: #aaa;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* PAYMENT STATUS MODAL */
+.payment-status {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+.payment-status-content {
+    background: white;
+    border-radius: 20px;
+    padding: 50px;
+    text-align: center;
+    max-width: 500px;
+    width: 90%;
+    animation: scaleIn 0.5s ease;
+}
+.payment-status-icon {
+    font-size: 80px;
+    margin-bottom: 20px;
+}
+.payment-status-icon.success {
+    color: #1faa59;
+}
+.payment-status-icon.failure {
+    color: #ff4757;
+}
+.payment-status h2 {
+    font-size: 28px;
+    margin-bottom: 15px;
+}
+.payment-status p {
+    color: #666;
+    margin-bottom: 25px;
+    font-size: 16px;
+}
+.pdf-download-btn {
+    background: #ff4757;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 15px auto;
+}
+.pdf-download-btn:hover {
+    background: #ff3742;
+    transform: scale(1.05);
+}
+.payment-status-btn {
+    background: #1faa59;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.payment-status-btn:hover {
+    background: #148a48;
+    transform: scale(1.05);
+}
+
+/* LOADING SPINNER */
+.loading-spinner {
+    display: none;
+    width: 50px;
+    height: 50px;
+    border: 5px solid #f3f3f3;
+    border-top: 5px solid #1faa59;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+
+/* ERROR MESSAGES */
+.error-message {
+    color: #ff4757;
+    font-size: 14px;
+    margin-top: 5px;
+    display: none;
+}
+
+/* ANIMATIONS */
+@keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    .main-container {
+        grid-template-columns: 1fr;
+    }
+    .payment-container, .order-summary {
+        padding: 30px;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    .payment-method-selector {
+        flex-direction: column;
+    }
+    .payment-container, .order-summary {
+        padding: 20px;
+    }
+    .header {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <div class="header-container">
+        <a href="home.html" class="logo">
+            <i class="fas fa-shoe-prints"></i>
+            Shoe Store
+        </a>
+        
+        <a href="order.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Order
+        </a>
+    </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<div class="main-container">
+    <!-- PAYMENT FORM -->
+    <div class="payment-container">
+        <h1>Secure Payment</h1>
+        <p class="payment-subtitle">Complete your purchase with secure card payment</p>
+        
+        <!-- Payment Methods -->
+        <div class="payment-method-selector">
+            <div class="payment-method active" id="cardMethod">
+                <i class="fas fa-credit-card"></i>
+                <div>Credit/Debit Card</div>
+            </div>
+            <div class="payment-method" id="paypalMethod">
+                <i class="fab fa-paypal"></i>
+                <div>PayPal</div>
+            </div>
+        </div>
+        
+        <!-- Card Payment Form -->
+        <div class="payment-form" id="cardForm">
+            <div class="form-group">
+                <label for="cardNumber">Card Number</label>
+                <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+                <div class="error-message" id="cardNumberError">Please enter a valid 16-digit card number</div>
+                <div class="card-icons">
+                    <div class="card-icon" id="visaIcon"><i class="fab fa-cc-visa"></i></div>
+                    <div class="card-icon" id="mastercardIcon"><i class="fab fa-cc-mastercard"></i></div>
+                    <div class="card-icon" id="amexIcon"><i class="fab fa-cc-amex"></i></div>
+                    <div class="card-icon" id="discoverIcon"><i class="fab fa-cc-discover"></i></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="cardName">Cardholder Name</label>
+                <input type="text" id="cardName" placeholder="John Doe">
+                <div class="error-message" id="cardNameError">Please enter the cardholder name</div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="expiryDate">Expiry Date</label>
+                    <input type="text" id="expiryDate" placeholder="MM/YY" maxlength="5">
+                    <div class="error-message" id="expiryDateError">Please enter a valid expiry date (MM/YY)</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cvv">CVV</label>
+                    <input type="password" id="cvv" placeholder="123" maxlength="4">
+                    <div class="error-message" id="cvvError">Please enter a valid CVV (3-4 digits)</div>
+                </div>
+            </div>
+            
+            <div class="secure-payment">
+                <i class="fas fa-lock"></i>
+                <p>Your payment information is encrypted and secure. We never store your card details.</p>
+            </div>
+            
+            <button class="pay-btn" id="payButton" onclick="processPayment()">
+                <i class="fas fa-lock"></i> Complete Payment
+            </button>
+            
+            <div class="loading-spinner" id="loadingSpinner"></div>
+        </div>
+
+        <!-- PayPal Form (Hidden by default) -->
+        <div class="payment-form" id="paypalForm" style="display: none;">
+            <div class="secure-payment">
+                <i class="fab fa-paypal" style="color: #003087;"></i>
+                <p>You will be redirected to PayPal to complete your payment securely.</p>
+            </div>
+            
+            <button class="pay-btn" onclick="processPayPalPayment()" style="background: linear-gradient(to right, #003087, #009cde);">
+                <i class="fab fa-paypal"></i> Pay with PayPal
+            </button>
+        </div>
+    </div>
+    
+    <!-- ORDER SUMMARY -->
+    <div class="order-summary">
+        <h2>Order Summary</h2>
+        
+        <div class="order-items" id="orderItems">
+            <!-- Order items will be loaded here -->
+        </div>
+        
+        <!-- Product Details Card -->
+        <div class="product-details-card" id="productDetailsCard">
+            <h4>Product Details</h4>
+            <div class="product-detail-row">
+                <span class="product-detail-label">Product Name:</span>
+                <span class="product-detail-value" id="productName">Loading...</span>
+            </div>
+            <div class="product-detail-row">
+                <span class="product-detail-label">Brand:</span>
+                <span class="product-detail-value" id="productBrand">Loading...</span>
+            </div>
+            <div class="product-detail-row">
+                <span class="product-detail-label">Size:</span>
+                <span class="product-detail-value" id="productSize">Loading...</span>
+            </div>
+            <div class="product-detail-row">
+                <span class="product-detail-label">Quantity:</span>
+                <span class="product-detail-value" id="productQuantity">Loading...</span>
+            </div>
+            <div class="product-detail-row">
+                <span class="product-detail-label">Price per item:</span>
+                <span class="product-detail-value" id="productPrice">Loading...</span>
+            </div>
+        </div>
+        
+        <div class="price-breakdown">
+            <div class="price-row">
+                <span>Subtotal:</span>
+                <span id="subtotal">$0.00</span>
+            </div>
+            <div class="price-row">
+                <span>Shipping:</span>
+                <span id="shipping">$5.99</span>
+            </div>
+            <div class="price-row">
+                <span>Tax (10%):</span>
+                <span id="tax">$0.00</span>
+            </div>
+            <div class="price-row total">
+                <span>Total:</span>
+                <span id="total">$0.00</span>
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; padding: 20px; background: #f0f9f0; border-radius: 10px;">
+            <h3 style="color: #1faa59; margin-bottom: 10px; font-size: 18px;">
+                <i class="fas fa-shipping-fast" style="margin-right: 10px;"></i>
+                Shipping Information
+            </h3>
+            <p id="shippingAddress" style="color: #666; line-height: 1.5;">Loading...</p>
+        </div>
+        
+        <div style="margin-top: 20px; padding: 15px; background: #fff8e1; border-radius: 10px;">
+            <p style="color: #666; font-size: 14px;">
+                <i class="fas fa-info-circle" style="color: #ffa502; margin-right: 10px;"></i>
+                Your order will be processed immediately after payment confirmation.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- PAYMENT STATUS MODAL -->
+<div class="payment-status" id="paymentStatus">
+    <div class="payment-status-content">
+        <div class="payment-status-icon success" id="successIcon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="payment-status-icon failure" id="failureIcon" style="display: none;">
+            <i class="fas fa-times-circle"></i>
+        </div>
+        <h2 id="statusTitle">Payment Successful!</h2>
+        <p id="statusMessage">Your payment has been processed successfully. Order confirmation has been sent to your email.</p>
+        
+        <div id="orderDetails" style="margin: 20px 0; text-align: left; background: #f9f9f9; padding: 15px; border-radius: 10px; display: none;">
+            <h4 style="margin-bottom: 10px; color: #333;">Order Details:</h4>
+            <p><strong>Order ID:</strong> <span id="displayOrderId"></span></p>
+            <p><strong>Total Amount:</strong> <span id="displayOrderTotal"></span></p>
+            <p><strong>Payment Method:</strong> <span id="displayPaymentMethod"></span></p>
+            <p><strong>Transaction ID:</strong> <span id="displayTransactionId"></span></p>
+        </div>
+        
+        <button class="pdf-download-btn" id="pdfDownloadBtn" onclick="downloadPaymentReport()">
+            <i class="fas fa-file-pdf"></i> Download Payment Receipt
+        </button>
+        
+        <button class="payment-status-btn" id="statusButton" onclick="closePaymentStatus()">Continue Shopping</button>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <p><i class="fas fa-shield-alt" style="margin-right: 10px;"></i> 100% Secure Payment | SSL Encrypted</p>
+    <p>© 2023 Shoe Store. All rights reserved.</p>
+</footer>
+
+<div class="copyright">
+    Shoe Store - Premium Footwear Online
+</div>
+
+<script>
+// Initialize jsPDF
+const { jsPDF } = window.jspdf;
+
+// Order data
+let currentOrder = null;
+let isProcessing = false;
+let paymentSuccess = false;
+let paymentData = null;
+
+// Generate a unique order ID
+function generateOrderId() {
+    return 'ORD-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+}
+
+// Generate a transaction ID
+function generateTransactionId() {
+    return 'TXN-' + Date.now() + '-' + Math.floor(Math.random() * 10000);
+}
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if user is logged in
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (!currentUser) {
+        alert("Please login to complete payment");
+        window.location.href = "login.html";
+        return;
+    }
+    
+    // Check if we have order data from URL parameters (for testing)
+    const urlParams = new URLSearchParams(window.location.search);
+    const testOrder = urlParams.get('test');
+    
+    if (testOrder === 'true') {
+        // Create a test order for demonstration
+        createTestOrder();
+    }
+    
+    // Try to get order from localStorage
+    const orders = JSON.parse(localStorage.getItem('shoeStoreOrders')) || [];
+    const cart = JSON.parse(localStorage.getItem('shoeStoreCart')) || [];
+    
+    if (orders.length === 0 && cart.length === 0) {
+        // Try to get order from session storage as fallback
+        const sessionOrder = JSON.parse(sessionStorage.getItem('currentOrder'));
+        if (sessionOrder) {
+            currentOrder = sessionOrder;
+        } else {
+            // No order found, show error and redirect
+            showNotification("No order found. Please add items to your cart first.", "error");
+            setTimeout(() => {
+                window.location.href = "home.html";
+            }, 2000);
+            return;
+        }
+    } else if (orders.length > 0) {
+        // Get the latest order
+        currentOrder = orders[orders.length - 1];
+    } else if (cart.length > 0) {
+        // Create order from cart
+        createOrderFromCart(cart, currentUser);
+    }
+    
+    // Ensure order has an ID
+    if (currentOrder && !currentOrder.id) {
+        currentOrder.id = generateOrderId();
+    }
+    
+    // Load order details
+    loadOrderDetails();
+    
+    // Setup form validation
+    setupFormValidation();
+    
+    // Setup payment method switching
+    setupPaymentMethods();
+    
+    // Setup card type detection
+    setupCardTypeDetection();
+});
+
+function createTestOrder() {
+    // Create a test order for demonstration
+    const testProduct = {
+        id: 1,
+        name: "Premium Running Shoes",
+        brand: "Nike",
+        price: 129.99,
+        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80",
+        category: "Running",
+        rating: 4.8
+    };
+    
+    currentOrder = {
+        id: generateOrderId(),
+        product: testProduct,
+        quantity: 1,
+        size: "US 10",
+        color: "Black/White",
+        shippingCost: 5.99,
+        address: "123 Main St, New York, NY 10001",
+        status: "pending",
+        date: new Date().toISOString(),
+        userId: "user123",
+        userName: "John Doe"
+    };
+    
+    // Save to localStorage for persistence
+    const orders = JSON.parse(localStorage.getItem('shoeStoreOrders')) || [];
+    orders.push(currentOrder);
+    localStorage.setItem('shoeStoreOrders', JSON.stringify(orders));
+}
+
+function createOrderFromCart(cart, user) {
+    if (cart.length === 0) return;
+    
+    // For simplicity, take the first item in cart
+    const cartItem = cart[0];
+    
+    currentOrder = {
+        id: generateOrderId(),
+        product: cartItem.product || cartItem,
+        quantity: cartItem.quantity || 1,
+        size: cartItem.size || "US 9",
+        color: cartItem.color || "Black",
+        shippingCost: 5.99,
+        address: user.address || "123 Main St, City, Country",
+        status: "pending",
+        date: new Date().toISOString(),
+        userId: user.id || "user123",
+        userName: user.fullName || "Customer"
+    };
+    
+    // Save to localStorage
+    const orders = JSON.parse(localStorage.getItem('shoeStoreOrders')) || [];
+    orders.push(currentOrder);
+    localStorage.setItem('shoeStoreOrders', JSON.stringify(orders));
+    
+    // Clear cart
+    localStorage.removeItem('shoeStoreCart');
+}
+
+function setupPaymentMethods() {
+    document.getElementById('cardMethod').addEventListener('click', function() {
+        document.getElementById('cardMethod').classList.add('active');
+        document.getElementById('paypalMethod').classList.remove('active');
+        document.getElementById('cardForm').style.display = 'block';
+        document.getElementById('paypalForm').style.display = 'none';
+    });
+    
+    document.getElementById('paypalMethod').addEventListener('click', function() {
+        document.getElementById('paypalMethod').classList.add('active');
+        document.getElementById('cardMethod').classList.remove('active');
+        document.getElementById('cardForm').style.display = 'none';
+        document.getElementById('paypalForm').style.display = 'block';
+    });
+}
+
+function setupCardTypeDetection() {
+    const cardNumberInput = document.getElementById('cardNumber');
+    
+    cardNumberInput.addEventListener('input', function() {
+        const cardNumber = this.value.replace(/\s/g, '');
+        
+        // Reset all icons
+        document.querySelectorAll('.card-icon').forEach(icon => {
+            icon.classList.remove('active');
+        });
+        
+        // Detect card type and highlight icon
+        if (/^4/.test(cardNumber)) {
+            document.getElementById('visaIcon').classList.add('active');
+        } else if (/^5[1-5]/.test(cardNumber)) {
+            document.getElementById('mastercardIcon').classList.add('active');
+        } else if (/^3[47]/.test(cardNumber)) {
+            document.getElementById('amexIcon').classList.add('active');
+        } else if (/^6(?:011|5)/.test(cardNumber)) {
+            document.getElementById('discoverIcon').classList.add('active');
+        }
+    });
+}
+
+function loadOrderDetails() {
+    if (!currentOrder) {
+        showNotification("No order details available", "error");
+        return;
+    }
+    
+    const orderItems = document.getElementById('orderItems');
+    const product = currentOrder.product;
+    
+    // Check if product exists
+    if (!product) {
+        showNotification("Product information is missing", "error");
+        return;
+    }
+    
+    // Create order item
+    orderItems.innerHTML = `
+        <div class="order-item">
+            <img src="${product.image || 'https://via.placeholder.com/80x80?text=Shoe+Image'}" 
+                 alt="${product.name}" 
+                 class="order-item-img"
+                 onerror="this.src='https://via.placeholder.com/80x80?text=Shoe+Image'">
+            <div class="order-item-details">
+                <h4>${product.name || 'Product Name'}</h4>
+                <p>${product.brand || 'Brand'} • Size: ${currentOrder.size || 'N/A'}</p>
+                <p>Quantity: ${currentOrder.quantity || 1} × $${(product.price || 0).toFixed(2)}</p>
+            </div>
+        </div>
+    `;
+    
+    // Update product details
+    document.getElementById('productName').textContent = product.name || 'Product Name';
+    document.getElementById('productBrand').textContent = product.brand || 'Brand';
+    document.getElementById('productSize').textContent = currentOrder.size || 'N/A';
+    document.getElementById('productQuantity').textContent = currentOrder.quantity || 1;
+    document.getElementById('productPrice').textContent = `$${(product.price || 0).toFixed(2)}`;
+    
+    // Calculate prices
+    const subtotal = (product.price || 0) * (currentOrder.quantity || 1);
+    const shipping = currentOrder.shippingCost || 5.99;
+    const tax = subtotal * 0.10;
+    const total = subtotal + shipping + tax;
+    
+    // Store calculated total in order object
+    currentOrder.subtotal = subtotal;
+    currentOrder.tax = tax;
+    currentOrder.total = total;
+    
+    // Update price display
+    document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+    document.getElementById('shipping').textContent = `$${shipping.toFixed(2)}`;
+    document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+    document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+    
+    // Update shipping address
+    const shippingAddress = document.getElementById('shippingAddress');
+    if (currentOrder.address) {
+        shippingAddress.textContent = currentOrder.address;
+    } else {
+        shippingAddress.textContent = "Address not specified";
+    }
+}
+
+function setupFormValidation() {
+    // Card number validation and formatting
+    document.getElementById('cardNumber').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\s/g, '').replace(/\D/g, '');
+        
+        // Format with spaces every 4 digits
+        let formatted = '';
+        for (let i = 0; i < value.length; i++) {
+            if (i > 0 && i % 4 === 0) {
+                formatted += ' ';
+            }
+            formatted += value[i];
+        }
+        
+        e.target.value = formatted.substring(0, 19);
+        hideError('cardNumberError');
+    });
+    
+    // Expiry date validation and formatting
+    document.getElementById('expiryDate').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        
+        if (value.length >= 2) {
+            let month = value.substring(0, 2);
+            if (parseInt(month) > 12) {
+                month = '12';
+            }
+            value = month + '/' + value.substring(2, 4);
+        }
+        
+        e.target.value = value.substring(0, 5);
+        hideError('expiryDateError');
+    });
+    
+    // CVV validation
+    document.getElementById('cvv').addEventListener('input', function(e) {
+        e.target.value = e.target.value.replace(/\D/g, '').substring(0, 4);
+        hideError('cvvError');
+    });
+    
+    // Card name validation
+    document.getElementById('cardName').addEventListener('input', function(e) {
+        e.target.value = e.target.value.replace(/[^a-zA-Z\s\-]/g, '');
+        hideError('cardNameError');
+    });
+}
+
+function validateForm() {
+    const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g, '');
+    const cardName = document.getElementById('cardName').value.trim();
+    const expiryDate = document.getElementById('expiryDate').value;
+    const cvv = document.getElementById('cvv').value;
+    
+    let isValid = true;
+    
+    // Reset all errors
+    hideAllErrors();
+    document.querySelectorAll('.form-group input').forEach(input => {
+        input.style.borderColor = '#ddd';
+    });
+    
+    // Validate card number (16 digits for most cards)
+    if (!cardNumber || cardNumber.length < 15 || !/^\d+$/.test(cardNumber)) {
+        showError('cardNumberError');
+        document.getElementById('cardNumber').style.borderColor = '#ff4757';
+        isValid = false;
+    }
+    
+    // Validate card name
+    if (!cardName || cardName.length < 3) {
+        showError('cardNameError');
+        document.getElementById('cardName').style.borderColor = '#ff4757';
+        isValid = false;
+    }
+    
+    // Validate expiry date
+    if (!expiryDate || !/^\d{2}\/\d{2}$/.test(expiryDate)) {
+        showError('expiryDateError');
+        document.getElementById('expiryDate').style.borderColor = '#ff4757';
+        isValid = false;
+    } else {
+        const [month, year] = expiryDate.split('/').map(Number);
+        const currentYear = new Date().getFullYear() % 100;
+        const currentMonth = new Date().getMonth() + 1;
+        
+        if (month < 1 || month > 12 || year < currentYear || 
+            (year === currentYear && month < currentMonth)) {
+            showError('expiryDateError');
+            document.getElementById('expiryDate').style.borderColor = '#ff4757';
+            isValid = false;
+        }
+    }
+    
+    // Validate CVV (3 or 4 digits)
+    if (!cvv || !/^\d{3,4}$/.test(cvv)) {
+        showError('cvvError');
+        document.getElementById('cvv').style.borderColor = '#ff4757';
+        isValid = false;
+    }
+    
+    return isValid;
+}
+
+function processPayment() {
+    if (isProcessing) return;
+    
+    // Validate form
+    if (!validateForm()) {
+        showNotification("Please fix the errors in the form", "error");
+        return;
+    }
+    
+    // Show loading
+    isProcessing = true;
+    const payButton = document.getElementById('payButton');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    
+    payButton.style.display = 'none';
+    loadingSpinner.style.display = 'block';
+    
+    // Store payment data for PDF generation
+    const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g, '');
+    const cardName = document.getElementById('cardName').value.trim();
+    const expiryDate = document.getElementById('expiryDate').value;
+    const transactionId = generateTransactionId();
+    
+    paymentData = {
+        cardNumber: cardNumber,
+        cardName: cardName,
+        expiryDate: expiryDate,
+        cardType: getCardType(cardNumber),
+        paymentDate: new Date().toLocaleString(),
+        transactionId: transactionId
+    };
+    
+    // Simulate payment processing with 85% success rate
+    setTimeout(() => {
+        const isSuccess = Math.random() > 0.15;
+        
+        if (isSuccess) {
+            paymentSuccess = true;
+            completePayment(true, transactionId);
+        } else {
+            paymentSuccess = false;
+            completePayment(false);
+        }
+        
+        isProcessing = false;
+        payButton.style.display = 'flex';
+        loadingSpinner.style.display = 'none';
+    }, 2500);
+}
+
+function processPayPalPayment() {
+    showNotification("Redirecting to PayPal...", "info");
+    // In a real application, this would redirect to PayPal
+    setTimeout(() => {
+        // Simulate PayPal payment
+        const transactionId = generateTransactionId();
+        paymentData = {
+            paymentMethod: 'PayPal',
+            paymentDate: new Date().toLocaleString(),
+            transactionId: transactionId
+        };
+        paymentSuccess = true;
+        completePayment(true, transactionId);
+    }, 1500);
+}
+
+function completePayment(success, transactionId = '') {
+    if (!currentOrder) {
+        showNotification("No order found", "error");
+        return;
+    }
+    
+    // Update order status
+    const orders = JSON.parse(localStorage.getItem('shoeStoreOrders')) || [];
+    const orderIndex = orders.findIndex(order => order.id === currentOrder.id);
+    
+    if (orderIndex !== -1) {
+        orders[orderIndex].status = success ? 'paid' : 'payment_failed';
+        orders[orderIndex].paymentDate = new Date().toISOString();
+        orders[orderIndex].paymentMethod = document.getElementById('paypalMethod').classList.contains('active') ? 'paypal' : 'card';
+        orders[orderIndex].transactionId = transactionId;
+        
+        if (!document.getElementById('paypalMethod').classList.contains('active')) {
+            // Store masked card details
+            const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g, '');
+            orders[orderIndex].paymentDetails = {
+                last4: cardNumber.slice(-4),
+                type: getCardType(cardNumber),
+                cardName: document.getElementById('cardName').value.trim()
+            };
+        }
+        
+        localStorage.setItem('shoeStoreOrders', JSON.stringify(orders));
+        currentOrder = orders[orderIndex];
+    }
+    
+    // Show payment status modal
+    const paymentStatus = document.getElementById('paymentStatus');
+    const successIcon = document.getElementById('successIcon');
+    const failureIcon = document.getElementById('failureIcon');
+    const statusTitle = document.getElementById('statusTitle');
+    const statusMessage = document.getElementById('statusMessage');
+    const statusButton = document.getElementById('statusButton');
+    const pdfDownloadBtn = document.getElementById('pdfDownloadBtn');
+    const orderDetails = document.getElementById('orderDetails');
+    const displayOrderId = document.getElementById('displayOrderId');
+    const displayOrderTotal = document.getElementById('displayOrderTotal');
+    const displayPaymentMethod = document.getElementById('displayPaymentMethod');
+    const displayTransactionId = document.getElementById('displayTransactionId');
+    
+    if (success) {
+        successIcon.style.display = 'block';
+        failureIcon.style.display = 'none';
+        statusTitle.textContent = 'Payment Successful!';
+        statusMessage.textContent = `Your payment of $${currentOrder.total.toFixed(2)} has been processed successfully.`;
+        statusButton.textContent = 'Continue Shopping';
+        statusButton.onclick = () => window.location.href = 'home.html';
+        pdfDownloadBtn.style.display = 'flex';
+        orderDetails.style.display = 'block';
+        
+        // Fill order details
+        displayOrderId.textContent = currentOrder.id;
+        displayOrderTotal.textContent = `$${currentOrder.total.toFixed(2)}`;
+        displayPaymentMethod.textContent = currentOrder.paymentMethod === 'paypal' ? 'PayPal' : 'Credit/Debit Card';
+        displayTransactionId.textContent = transactionId;
+        
+        // Clear cart if exists
+        localStorage.removeItem('shoeStoreCart');
+        sessionStorage.removeItem('currentOrder');
+        
+        // Send order confirmation (simulated)
+        setTimeout(() => {
+            showNotification("Order confirmation email sent!", "success");
+        }, 500);
+    } else {
+        successIcon.style.display = 'none';
+        failureIcon.style.display = 'block';
+        statusTitle.textContent = 'Payment Failed';
+        statusMessage.textContent = 'There was an issue processing your payment. Please try again or use a different payment method.';
+        statusButton.textContent = 'Try Again';
+        statusButton.onclick = closePaymentStatus;
+        pdfDownloadBtn.style.display = 'none';
+        orderDetails.style.display = 'none';
+    }
+    
+    paymentStatus.style.display = 'flex';
+}
+
+function getCardType(cardNumber) {
+    if (/^4/.test(cardNumber)) return 'Visa';
+    if (/^5[1-5]/.test(cardNumber)) return 'Mastercard';
+    if (/^3[47]/.test(cardNumber)) return 'American Express';
+    if (/^6(?:011|5)/.test(cardNumber)) return 'Discover';
+    return 'Credit Card';
+}
+
+function downloadPaymentReport() {
+    if (!currentOrder || !paymentSuccess) return;
+    
+    try {
+        // Create new PDF document
+        const doc = new jsPDF();
+        
+        // Get current user
+        const currentUser = JSON.parse(localStorage.getItem('currentUser')) || {};
+        
+        // Add company logo and header
+        doc.setFillColor(31, 170, 89);
+        doc.rect(0, 0, 210, 30, 'F');
+        
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(24);
+        doc.setFont('helvetica', 'bold');
+        doc.text("SHOE STORE", 105, 18, { align: 'center' });
+        
+        doc.setTextColor(0, 0, 0);
+        doc.setFontSize(12);
+        doc.text("PAYMENT RECEIPT & INVOICE", 105, 40, { align: 'center' });
+        
+        // Add receipt details
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        
+        // Receipt info table
+        doc.autoTable({
+            startY: 50,
+            head: [['Receipt Information']],
+            body: [
+                ['Receipt No:', `#${currentOrder.id}`],
+                ['Date:', new Date().toLocaleDateString()],
+                ['Time:', new Date().toLocaleTimeString()],
+                ['Customer:', currentUser.fullName || currentOrder.userName || 'Guest'],
+                ['Email:', currentUser.email || 'N/A']
+            ],
+            theme: 'grid',
+            headStyles: { fillColor: [31, 170, 89], textColor: [255, 255, 255] },
+            styles: { fontSize: 10 }
+        });
+        
+        // Product details table
+        const product = currentOrder.product;
+        const subtotal = currentOrder.subtotal || (product.price * currentOrder.quantity);
+        const shipping = currentOrder.shippingCost || 5.99;
+        const tax = currentOrder.tax || (subtotal * 0.10);
+        const total = currentOrder.total || (subtotal + shipping + tax);
+        
+        doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 10,
+            head: [['Product Details', 'Quantity', 'Unit Price', 'Total']],
+            body: [
+                [
+                    product.name + `\nBrand: ${product.brand}\nSize: ${currentOrder.size || 'N/A'}`,
+                    currentOrder.quantity,
+                    `$${(product.price || 0).toFixed(2)}`,
+                    `$${subtotal.toFixed(2)}`
+                ]
+            ],
+            theme: 'grid',
+            headStyles: { fillColor: [31, 170, 89], textColor: [255, 255, 255] },
+            styles: { fontSize: 10 }
+        });
+        
+        // Payment summary
+        doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 10,
+            body: [
+                ['Subtotal:', `$${subtotal.toFixed(2)}`],
+                ['Shipping:', `$${shipping.toFixed(2)}`],
+                ['Tax (10%):', `$${tax.toFixed(2)}`],
+                ['Total Amount:', { content: `$${total.toFixed(2)}`, styles: { fontStyle: 'bold', textColor: [31, 170, 89] } }]
+            ],
+            theme: 'grid',
+            styles: { fontSize: 10, halign: 'right' },
+            columnStyles: {
+                0: { halign: 'left', fontStyle: 'bold' }
+            }
+        });
+        
+        // Payment method details
+        doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 10,
+            head: [['Payment Method Details']],
+            body: [
+                ['Payment Method:', currentOrder.paymentMethod === 'paypal' ? 'PayPal' : 'Credit/Debit Card'],
+                ['Transaction ID:', paymentData.transactionId || 'N/A'],
+                ['Payment Status:', 'COMPLETED'],
+                ['Payment Date:', new Date().toLocaleDateString()]
+            ],
+            theme: 'grid',
+            headStyles: { fillColor: [31, 170, 89], textColor: [255, 255, 255] },
+            styles: { fontSize: 10 }
+        });
+        
+        // Add card details if not PayPal
+        if (currentOrder.paymentMethod !== 'paypal' && paymentData.cardNumber) {
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 5,
+                body: [
+                    ['Card Type:', paymentData.cardType],
+                    ['Card Holder:', paymentData.cardName],
+                    ['Card Number:', `**** **** **** ${paymentData.cardNumber.slice(-4)}`],
+                    ['Expiry Date:', paymentData.expiryDate]
+                ],
+                theme: 'grid',
+                styles: { fontSize: 10 }
+            });
+        }
+        
+        // Shipping information
+        doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 10,
+            head: [['Shipping Information']],
+            body: [
+                ['Shipping Address:', currentOrder.address || 'N/A'],
+                ['Shipping Method:', 'Standard Delivery'],
+                ['Estimated Delivery:', '3-5 Business Days'],
+                ['Order Status:', 'Processing']
+            ],
+            theme: 'grid',
+            headStyles: { fillColor: [31, 170, 89], textColor: [255, 255, 255] },
+            styles: { fontSize: 10 }
+        });
+        
+        // Terms and conditions
+        doc.setFontSize(9);
+        doc.setTextColor(100, 100, 100);
+        doc.text("Terms & Conditions:", 14, doc.lastAutoTable.finalY + 15);
+        doc.text("1. This is a computer-generated receipt and does not require a signature.", 14, doc.lastAutoTable.finalY + 20);
+        doc.text("2. Goods sold are not returnable unless defective.", 14, doc.lastAutoTable.finalY + 25);
+        doc.text("3. For any queries, contact support@shoestore.com", 14, doc.lastAutoTable.finalY + 30);
+        
+        // Footer
+        doc.setFontSize(8);
+        doc.setTextColor(150, 150, 150);
+        doc.text("Thank you for shopping with Shoe Store!", 105, 280, { align: 'center' });
+        doc.text("123 Shoe Street, Fashion City | Phone: +1 (555) 123-4567", 105, 285, { align: 'center' });
+        
+        // Save the PDF
+        const fileName = `Payment_Receipt_${currentOrder.id}.pdf`;
+        doc.save(fileName);
+        
+        // Show confirmation
+        showNotification('Payment receipt downloaded successfully!', 'success');
+    } catch (error) {
+        console.error('Error generating PDF:', error);
+        showNotification('Failed to generate PDF. Please try again.', 'error');
+    }
+}
+
+function closePaymentStatus() {
+    document.getElementById('paymentStatus').style.display = 'none';
+}
+
+function showError(errorId) {
+    const errorElement = document.getElementById(errorId);
+    if (errorElement) {
+        errorElement.style.display = 'block';
+    }
+}
+
+function hideError(errorId) {
+    const errorElement = document.getElementById(errorId);
+    if (errorElement) {
+        errorElement.style.display = 'none';
+    }
+}
+
+function hideAllErrors() {
+    document.querySelectorAll('.error-message').forEach(error => {
+        error.style.display = 'none';
+    });
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${type === 'error' ? '#ff4757' : type === 'success' ? '#1faa59' : '#2d98da'};
+        color: white;
+        padding: 15px 25px;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        animation: slideInRight 0.3s ease;
+        max-width: 400px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    `;
+    notification.innerHTML = `
+        <i class="fas ${type === 'error' ? 'fa-exclamation-circle' : type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}" 
+           style="margin-right: 12px; font-size: 20px;"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Remove notification after 4 seconds
+    setTimeout(() => {
+        notification.style.animation = 'slideOutRight 0.3s ease';
+        setTimeout(() => {
+            if (notification.parentNode) {
+                document.body.removeChild(notification);
+            }
+        }, 300);
+    }, 4000);
+}
+
+// Add CSS for notification animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideInRight {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideOutRight {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+    }
+`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>

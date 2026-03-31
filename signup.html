@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sign Up | Shoe Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+body {
+    height: 100vh;
+    background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                url('https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Overlay */
+.overlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: rgba(31, 170, 89, 0.15);
+    z-index: 0;
+}
+
+/* BACK BUTTON */
+.back-btn {
+    position: fixed;
+    top: 25px;
+    left: 25px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    background: white;
+    font-size: 22px;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.back-btn:hover {
+    background: #1faa59;
+    color: white;
+    transform: translateX(-5px);
+}
+
+/* SIGNUP CARD */
+.signup-container {
+    background: rgba(255, 255, 255, 0.95);
+    width: 420px;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+    animation: slideUp 0.8s ease;
+    position: relative;
+    z-index: 1;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.signup-container h2 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #1faa59;
+    font-size: 28px;
+}
+.signup-container .subtitle {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #666;
+    font-size: 14px;
+}
+
+/* Brand logo */
+.brand-logo {
+    text-align: center;
+    margin-bottom: 20px;
+}
+.brand-logo i {
+    font-size: 40px;
+    color: #1faa59;
+    background: rgba(31, 170, 89, 0.1);
+    padding: 15px;
+    border-radius: 50%;
+}
+
+/* INPUT GROUPS */
+.input-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+.input-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    color: #333;
+    font-size: 14px;
+}
+.input-group input {
+    width: 100%;
+    padding: 14px 14px 14px 45px;
+    border-radius: 10px;
+    border: 1.5px solid #ddd;
+    outline: none;
+    font-size: 15px;
+    transition: all 0.3s;
+    background: rgba(255, 255, 255, 0.9);
+}
+.input-group input:focus {
+    border-color: #1faa59;
+    box-shadow: 0 0 0 3px rgba(31, 170, 89, 0.1);
+}
+.input-group i {
+    position: absolute;
+    left: 15px;
+    top: 40px;
+    color: #888;
+    font-size: 18px;
+}
+.input-group input:focus + i {
+    color: #1faa59;
+}
+
+/* PASSWORD STRENGTH INDICATOR */
+.password-strength {
+    height: 5px;
+    width: 100%;
+    background-color: #eee;
+    border-radius: 3px;
+    margin-top: 8px;
+    overflow: hidden;
+}
+.strength-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 3px;
+    transition: width 0.3s, background-color 0.3s;
+}
+
+/* TERMS CHECKBOX */
+.terms {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+.terms input {
+    margin-top: 3px;
+    margin-right: 10px;
+    accent-color: #1faa59;
+}
+.terms label {
+    color: #555;
+    line-height: 1.4;
+}
+.terms a {
+    color: #1faa59;
+    text-decoration: none;
+    font-weight: 500;
+}
+.terms a:hover {
+    text-decoration: underline;
+}
+
+/* SIGNUP BUTTON */
+.signup-btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(to right, #1faa59, #148a48);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 5px 15px rgba(31, 170, 89, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.signup-btn:hover {
+    background: linear-gradient(to right, #148a48, #0c7c3f);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(31, 170, 89, 0.5);
+}
+.signup-btn:active {
+    transform: translateY(0);
+}
+.signup-btn i {
+    margin-left: 8px;
+    font-size: 18px;
+}
+
+/* LOGIN LINK */
+.login-link {
+    text-align: center;
+    margin-top: 25px;
+    color: #666;
+    font-size: 15px;
+}
+.login-link a {
+    color: #1faa59;
+    text-decoration: none;
+    font-weight: 600;
+    margin-left: 5px;
+}
+.login-link a:hover {
+    text-decoration: underline;
+}
+
+/* SOCIAL SIGNUP */
+.social-signup {
+    margin-top: 25px;
+    padding-top: 25px;
+    border-top: 1px solid #eee;
+    text-align: center;
+}
+.social-signup p {
+    margin-bottom: 15px;
+    color: #666;
+    font-size: 14px;
+}
+.social-icons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+.social-icons a {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+    text-decoration: none;
+    transition: transform 0.3s, opacity 0.3s;
+}
+.social-icons a:hover {
+    transform: translateY(-3px);
+    opacity: 0.9;
+}
+.facebook {
+    background-color: #3b5998;
+}
+.google {
+    background-color: #dd4b39;
+}
+.twitter {
+    background-color: #1da1f2;
+}
+
+/* ANIMATIONS */
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(31, 170, 89, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(31, 170, 89, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(31, 170, 89, 0); }
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 480px) {
+    .signup-container {
+        width: 90%;
+        padding: 30px 25px;
+    }
+    .back-btn {
+        top: 15px;
+        left: 15px;
+        width: 45px;
+        height: 45px;
+    }
+}
+</style>
+</head>
+<body>
+<div class="overlay"></div>
+
+<button class="back-btn" onclick="history.back()">
+    <i class="fas fa-arrow-left"></i>
+</button>
+
+<div class="signup-container">
+    <div class="brand-logo">
+        <i class="fas fa-shoe-prints"></i>
+    </div>
+    
+    <h2>Create Account</h2>
+    <p class="subtitle">Join our shoe community today</p>
+    
+    <form id="signupForm">
+        <div class="input-group">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" placeholder="Enter your full name">
+            <i class="fas fa-user"></i>
+        </div>
+        
+        <div class="input-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="Enter your email">
+            <i class="fas fa-envelope"></i>
+        </div>
+        
+        <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Create a strong password">
+            <i class="fas fa-lock"></i>
+            <div class="password-strength">
+                <div class="strength-bar" id="passwordStrength"></div>
+            </div>
+        </div>
+        
+        <div class="input-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" placeholder="Re-enter your password">
+            <i class="fas fa-lock"></i>
+        </div>
+        
+        <div class="terms">
+            <input type="checkbox" id="terms">
+            <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+        </div>
+        
+        <button type="button" class="signup-btn" onclick="signup()">
+            Create Account <i class="fas fa-arrow-right"></i>
+        </button>
+    </form>
+    
+    <div class="login-link">
+        Already have an account? <a href="login.html">Login here</a>
+    </div>
+    
+    <div class="social-signup">
+        <p>Or sign up with</p>
+        <div class="social-icons">
+            <a href="#" class="facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="google"><i class="fab fa-google"></i></a>
+            <a href="#" class="twitter"><i class="fab fa-twitter"></i></a>
+        </div>
+    </div>
+</div>
+
+<script>
+// Store user credentials in localStorage
+function storeUserCredentials(email, password, fullName) {
+    const user = {
+        email: email,
+        password: password,
+        fullName: fullName,
+        createdAt: new Date().toISOString()
+    };
+    
+    // Get existing users or create new array
+    const users = JSON.parse(localStorage.getItem('shoeStoreUsers')) || [];
+    
+    // Check if user already exists
+    const existingUser = users.find(u => u.email === email);
+    if (existingUser) {
+        return false; // User already exists
+    }
+    
+    // Add new user
+    users.push(user);
+    localStorage.setItem('shoeStoreUsers', JSON.stringify(users));
+    localStorage.setItem('currentUser', JSON.stringify(user));
+    return true;
+}
+
+// Password strength indicator
+const passwordInput = document.getElementById('password');
+const strengthBar = document.getElementById('passwordStrength');
+
+passwordInput.addEventListener('input', function() {
+    const password = passwordInput.value;
+    let strength = 0;
+    
+    // Check password strength
+    if (password.length >= 8) strength += 25;
+    if (/[A-Z]/.test(password)) strength += 25;
+    if (/[0-9]/.test(password)) strength += 25;
+    if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+    
+    // Update strength bar
+    strengthBar.style.width = strength + '%';
+    
+    // Change color based on strength
+    if (strength < 50) {
+        strengthBar.style.backgroundColor = '#ff4757';
+    } else if (strength < 75) {
+        strengthBar.style.backgroundColor = '#ffa502';
+    } else {
+        strengthBar.style.backgroundColor = '#1faa59';
+    }
+});
+
+// Signup function
+function signup() {
+    const fullName = document.getElementById('fullName').value;
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const terms = document.getElementById('terms').checked;
+    
+    // Validation
+    if (!fullName || !email || !password || !confirmPassword) {
+        alert("Please fill all fields");
+        return;
+    }
+    
+    if (!validateEmail(email)) {
+        alert("Please enter a valid email address");
+        return;
+    }
+    
+    if (password !== confirmPassword) {
+        alert("Passwords do not match");
+        return;
+    }
+    
+    if (password.length < 8) {
+        alert("Password must be at least 8 characters long");
+        return;
+    }
+    
+    if (!terms) {
+        alert("You must agree to the Terms of Service and Privacy Policy");
+        return;
+    }
+    
+    // Store user credentials
+    const success = storeUserCredentials(email, password, fullName);
+    
+    if (!success) {
+        alert("An account with this email already exists. Please login instead.");
+        return;
+    }
+    
+    // Show success message and redirect
+    const signupBtn = document.querySelector('.signup-btn');
+    const originalText = signupBtn.innerHTML;
+    
+    signupBtn.innerHTML = '<i class="fas fa-check"></i> Account Created!';
+    signupBtn.style.background = 'linear-gradient(to right, #1faa59, #148a48)';
+    signupBtn.style.animation = 'pulse 1.5s infinite';
+    
+    setTimeout(() => {
+        alert(`Welcome to Shoe Store, ${fullName}! Your account has been created successfully.`);
+        window.location.href = "home.html";
+    }, 1500);
+}
+
+// Email validation function
+function validateEmail(email) {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+}
+
+// Add enter key support
+document.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        signup();
+    }
+});
+</script>
+</body>
+</html>

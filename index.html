@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Shoe Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+body {
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* NAVBAR */
+nav {
+    height: 70px;
+    background: #1faa59;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    position: fixed;
+    width: 100%;
+    z-index: 10;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+nav h2 {
+    color: white;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+nav h2 i {
+    font-size: 26px;
+}
+nav .nav-buttons {
+    display: flex;
+    gap: 15px;
+}
+nav .nav-buttons button {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.login-btn {
+    background: white;
+    color: #1faa59;
+    border: 2px solid white;
+}
+.login-btn:hover {
+    background: rgba(255, 255, 255, 0.9);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+.signup-btn {
+    background: #0c7c3f;
+    color: white;
+    border: 2px solid #0c7c3f;
+}
+.signup-btn:hover {
+    background: #0a6c36;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* WELCOME PAGE */
+#welcome {
+    position: relative;
+    height: 100vh;
+}
+
+/* Background */
+.bg {
+    position: absolute;
+    inset: 0;
+    background: url("https://images.unsplash.com/photo-1542291026-7eec264c27ff") center/cover no-repeat;
+    filter: blur(3px);
+    z-index: -1;
+    transform: scale(1.02); /* Prevents blur edge artifacts */
+}
+
+/* Overlay */
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(31, 170, 89, 0.3), rgba(0, 0, 0, 0.7));
+    z-index: -1;
+}
+
+/* Center Content */
+.center-content {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-align: center;
+    padding: 0 20px;
+    padding-top: 70px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+.center-content h1 {
+    font-size: 3.5rem;
+    animation: slideDown 1s ease;
+    margin-bottom: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+}
+.center-content p {
+    margin: 15px 0 40px;
+    font-size: 1.4rem;
+    animation: fadeIn 1.5s ease;
+    opacity: 0.9;
+    line-height: 1.6;
+    max-width: 600px;
+}
+.center-buttons {
+    display: flex;
+    gap: 20px;
+    animation: fadeInUp 1.8s ease;
+}
+.center-buttons button {
+    padding: 16px 35px;
+    margin: 10px;
+    border-radius: 50px;
+    border: none;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 180px;
+    justify-content: center;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+.center-login {
+    background: #1faa59;
+    color: white;
+    border: 2px solid #1faa59;
+}
+.center-login:hover {
+    background: #148a48;
+    border-color: #148a48;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(31, 170, 89, 0.3);
+}
+.center-signup {
+    background: white;
+    color: #1faa59;
+    border: 2px solid white;
+}
+.center-signup:hover {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(255, 255, 255, 0.9);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(255, 255, 255, 0.2);
+}
+
+/* Features Section */
+.features {
+    position: absolute;
+    bottom: 50px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    animation: fadeInUp 2s ease;
+}
+.feature-item {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    width: 180px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+}
+.feature-item:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-5px);
+}
+.feature-item i {
+    font-size: 30px;
+    color: #1faa59;
+    margin-bottom: 10px;
+}
+.feature-item h4 {
+    color: white;
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+.feature-item p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 13px;
+}
+
+/* Animations */
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+    nav {
+        padding: 0 20px;
+    }
+    nav h2 {
+        font-size: 20px;
+    }
+    nav .nav-buttons button {
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+    
+    .center-content h1 {
+        font-size: 2.5rem;
+    }
+    .center-content p {
+        font-size: 1.1rem;
+        margin: 15px 0 30px;
+    }
+    .center-buttons {
+        flex-direction: column;
+        gap: 15px;
+    }
+    .center-buttons button {
+        padding: 14px 30px;
+        font-size: 1rem;
+        min-width: 200px;
+    }
+    
+    .features {
+        position: relative;
+        bottom: auto;
+        margin-top: 50px;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+    .feature-item {
+        width: 150px;
+        padding: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    nav .nav-buttons {
+        gap: 10px;
+    }
+    nav .nav-buttons button {
+        padding: 6px 12px;
+        font-size: 13px;
+    }
+    
+    .center-content h1 {
+        font-size: 2rem;
+    }
+    .center-content p {
+        font-size: 1rem;
+    }
+    
+    .features {
+        flex-direction: column;
+        align-items: center;
+    }
+    .feature-item {
+        width: 100%;
+        max-width: 250px;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <h2><i class="fas fa-shoe-prints"></i> Shoe Store</h2>
+    <div class="nav-buttons">
+        <button class="login-btn" onclick="window.location.href='login.html'">
+            <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+        <button class="signup-btn" onclick="window.location.href='signup.html'">
+            <i class="fas fa-user-plus"></i> Signup
+        </button>
+    </div>
+</nav>
+
+<!-- WELCOME -->
+<section id="welcome">
+    <div class="bg"></div>
+    <div class="overlay"></div>
+
+    <div class="center-content">
+        <h1>Step Into Style</h1>
+        <p>Discover premium shoes made for comfort & fashion. Join thousands of satisfied customers worldwide.</p>
+        <div class="center-buttons">
+            <button class="center-login" onclick="window.location.href='login.html'">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+            <button class="center-signup" onclick="window.location.href='signup.html'">
+                <i class="fas fa-user-plus"></i> Signup
+            </button>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <div class="features">
+        <div class="feature-item">
+            <i class="fas fa-shipping-fast"></i>
+            <h4>Free Shipping</h4>
+            <p>On orders over $50</p>
+        </div>
+        <div class="feature-item">
+            <i class="fas fa-undo-alt"></i>
+            <h4>30-Day Returns</h4>
+            <p>Easy returns policy</p>
+        </div>
+        <div class="feature-item">
+            <i class="fas fa-headset"></i>
+            <h4>24/7 Support</h4>
+            <p>Customer service</p>
+        </div>
+        <div class="feature-item">
+            <i class="fas fa-shield-alt"></i>
+            <h4>Secure Payment</h4>
+            <p>100% secure checkout</p>
+        </div>
+    </div>
+</section>
+
+<script>
+// Check if user is already logged in
+window.onload = function() {
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    const currentAdmin = JSON.parse(localStorage.getItem('currentAdmin'));
+    
+    if (currentUser || currentAdmin) {
+        // User is logged in, update navigation buttons
+        const navButtons = document.querySelector('.nav-buttons');
+        const centerButtons = document.querySelector('.center-buttons');
+        
+        if (currentUser) {
+            // Client is logged in
+            navButtons.innerHTML = `
+                <button class="login-btn" onclick="window.location.href='index.html'">
+                    <i class="fas fa-home"></i> Home
+                </button>
+                <button class="signup-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            `;
+            
+            if (centerButtons) {
+                centerButtons.innerHTML = `
+                    <button class="center-login" onclick="window.location.href='index.html'">
+                        <i class="fas fa-home"></i> Go to Home
+                    </button>
+                    <button class="center-signup" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                `;
+            }
+            
+            // Update welcome message
+            const welcomeTitle = document.querySelector('.center-content h1');
+            const welcomeText = document.querySelector('.center-content p');
+            if (welcomeTitle && welcomeText) {
+                welcomeTitle.textContent = `Welcome back, ${currentUser.fullName || 'Valued Customer'}!`;
+                welcomeText.textContent = "Your perfect pair of shoes is waiting for you. Check out our latest collection.";
+            }
+        } else if (currentAdmin) {
+            // Admin is logged in
+            navButtons.innerHTML = `
+                <button class="login-btn" onclick="window.location.href='admin-dashboard.html'">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </button>
+                <button class="signup-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            `;
+            
+            if (centerButtons) {
+                centerButtons.innerHTML = `
+                    <button class="center-login" onclick="window.location.href='admin-dashboard.html'">
+                        <i class="fas fa-tachometer-alt"></i> Admin Panel
+                    </button>
+                    <button class="center-signup" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                `;
+            }
+            
+            // Update welcome message for admin
+            const welcomeTitle = document.querySelector('.center-content h1');
+            const welcomeText = document.querySelector('.center-content p');
+            if (welcomeTitle && welcomeText) {
+                welcomeTitle.textContent = `Welcome, Admin ${currentAdmin.fullName || currentAdmin.username}!`;
+                welcomeText.textContent = "Access the admin panel to manage products, orders, and users.";
+            }
+        }
+    }
+};
+
+// Logout function
+function logout() {
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('currentAdmin');
+    localStorage.removeItem('rememberedEmail');
+    localStorage.removeItem('rememberedAdmin');
+    
+    // Show logout message
+    alert("You have been logged out successfully.");
+    
+    // Reload page to update navigation
+    window.location.reload();
+}
+
+// Add click sound effect for buttons
+document.addEventListener('DOMContentLoaded', function() {
+    const buttons = document.querySelectorAll('button');
+    buttons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Optional: Add a subtle click effect
+            this.style.transform = 'scale(0.98)';
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 150);
+        });
+    });
+});
+</script>
+</body>
+</html>
